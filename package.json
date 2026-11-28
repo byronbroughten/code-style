@@ -28,6 +28,7 @@
     "prettier.json",
     "tsconfig.base.json",
     "docLint.js",
+    "docLint",
     "lintDocs.js",
     "docs"
   ],

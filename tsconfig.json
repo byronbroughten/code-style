@@ -8,5 +8,5 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["docLint.js", "lintDocs.js", "docLint.test.ts"]
+  "include": ["docLint.js", "docLint/*.js", "lintDocs.js", "docLint.test.ts"]
 }
