@@ -4,7 +4,7 @@ import { markdown } from "./markdown.js";
 /** @typedef {import("../docLint.js").Report} Report */
 
 export const lineCitationCheck = {
-  // A line number drifts with every edit above it; a heading anchor is checked by checkLinks.
+  // A line number drifts with every edit above it; a heading anchor is checked by linkCheck.
   /**
    * @param {string} text
    * @param {Report} report

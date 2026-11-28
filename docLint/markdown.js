@@ -12,7 +12,7 @@ export const markdown = {
     const lines = [];
     /** @type {string | null} */
     let fence = null;
-    for (const numbered of markdown.numberedLines(text)) {
+    for (const numbered of numberedLines(text)) {
       const opener = /^\s*(```|~~~)/.exec(numbered.content);
       if (opener) {
         if (fence === null) fence = opener[1] ?? null;
@@ -28,18 +28,8 @@ export const markdown = {
    * @param {string} text
    * @returns {ProseLine[]}
    */
-  numberedLines(text) {
-    return text
-      .split("\n")
-      .map((content, index) => ({ line: index + 1, content }));
-  },
-
-  /**
-   * @param {string} text
-   * @returns {ProseLine[]}
-   */
   frontMatterOf(text) {
-    const lines = markdown.numberedLines(text).map(({ line, content }) => ({
+    const lines = numberedLines(text).map(({ line, content }) => ({
       line,
       content: content.trimEnd(),
     }));
@@ -59,3 +49,13 @@ export const markdown = {
     return lines.findIndex(({ content }) => /^##\s/.test(content));
   },
 };
+
+/**
+ * @param {string} text
+ * @returns {ProseLine[]}
+ */
+function numberedLines(text) {
+  return text
+    .split("\n")
+    .map((content, index) => ({ line: index + 1, content }));
+}
