@@ -1,3 +1,5 @@
+import "./typescript6.js";
+
 import eslint from "@eslint/js";
 import nodePlugin from "eslint-plugin-n";
 import simpleImportSort from "eslint-plugin-simple-import-sort";

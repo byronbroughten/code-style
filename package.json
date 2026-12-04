@@ -9,7 +9,7 @@
     "url": "git+https://github.com/byronbroughten/code-style.git"
   },
   "engines": {
-    "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    "node": "^22.15.0 || >=23.5.0"
   },
   "publishConfig": {
     "access": "public"
@@ -17,7 +17,8 @@
   "exports": {
     "./eslint": "./eslint.js",
     "./prettier": "./prettier.json",
-    "./tsconfig.base.json": "./tsconfig.base.json"
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./typescript6": "./typescript6.js"
   },
   "bin": {
     "lint-docs": "lintDocs.js"
@@ -25,6 +26,7 @@
   "files": [
     "eslint.js",
     "eslint",
+    "typescript6.js",
     "prettier.json",
     "tsconfig.base.json",
     "docLint.js",
@@ -36,19 +38,20 @@
     "@eslint/js": "^9.35.0",
     "eslint-plugin-n": "^17.24.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
-    "typescript-eslint": "^8.43.0"
+    "typescript-6": "npm:typescript@~6.0.3",
+    "typescript-eslint": "^8.74.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.4",
     "eslint": "^9.35.0",
     "prettier": "3.9.6",
-    "typescript": "^5.9.2",
+    "typescript": "^7.0.2",
     "vitest": "^4.1.11"
   },
   "peerDependencies": {
     "eslint": "^9.35.0",
     "prettier": "^3.9.6",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2 || ^7.0.2"
   },
   "peerDependenciesMeta": {
     "eslint": {
@@ -67,5 +70,10 @@
     "lint": "eslint . && npm run -s lint:docs && prettier --check .",
     "lint:docs": "node lintDocs.js --published ."
   },
-  "prettier": "./prettier.json"
+  "prettier": "./prettier.json",
+  "overrides": {
+    "typescript-eslint": {
+      "typescript": "$typescript"
+    }
+  }
 }
