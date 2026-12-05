@@ -1,7 +1,7 @@
 {
   "name": "@byronbroughten/code-style",
   "version": "0.1.1",
-  "description": "General tooling for TypeScript projects: an ESLint flat-config preset, the prettier config, a base tsconfig, a doc linter and the general style docs.",
+  "description": "General tooling for TypeScript projects: an ESLint flat-config preset, a base tsconfig, a doc linter and the general style docs.",
   "type": "module",
   "license": "ISC",
   "repository": {
@@ -16,7 +16,6 @@
   },
   "exports": {
     "./eslint": "./eslint.js",
-    "./prettier": "./prettier.json",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./typescript6": "./typescript6.js"
   },
@@ -27,7 +26,6 @@
     "eslint.js",
     "eslint",
     "typescript6.js",
-    "prettier.json",
     "tsconfig.base.json",
     "docLint.js",
     "docLint",
@@ -44,20 +42,16 @@
   "devDependencies": {
     "@types/node": "^22.20.4",
     "eslint": "^9.35.0",
-    "prettier": "3.9.6",
+    "oxfmt": "0.81.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.11"
   },
   "peerDependencies": {
     "eslint": "^9.35.0",
-    "prettier": "^3.9.6",
     "typescript": "^5.9.2 || ^7.0.2"
   },
   "peerDependenciesMeta": {
     "eslint": {
-      "optional": true
-    },
-    "prettier": {
       "optional": true
     },
     "typescript": {
@@ -67,10 +61,11 @@
   "scripts": {
     "tsc": "tsc -p .",
     "test": "vitest run",
-    "lint": "eslint . && npm run -s lint:docs && prettier --check .",
-    "lint:docs": "node lintDocs.js --published ."
+    "lint": "eslint . && npm run -s lint:docs && oxfmt --check .",
+    "lint:docs": "node lintDocs.js --published .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
   },
-  "prettier": "./prettier.json",
   "overrides": {
     "typescript-eslint": {
       "typescript": "$typescript"

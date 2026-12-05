@@ -1,11 +1,10 @@
 # @byronbroughten/code-style
 
-General tooling for TypeScript projects: an ESLint flat-config preset, the prettier config, a base tsconfig, a doc linter and the general style docs. Plain JS, no build step; one version of each peer (eslint, prettier, typescript) is needed only for the export that uses it.
+General tooling for TypeScript projects: an ESLint flat-config preset, a base tsconfig, a doc linter and the general style docs. Plain JS, no build step; one version of each peer (eslint, typescript) is needed only for the export that uses it.
 
 | Export | Consume it with |
 | --- | --- |
 | `@byronbroughten/code-style/eslint` | `eslintPreset` spread first in `defineConfig(...)`, with project rules after it. `styleSyntax` and `variableNaming` are exported for a project block that overrides `no-restricted-syntax` or `@typescript-eslint/naming-convention`. |
-| `@byronbroughten/code-style/prettier` | `"prettier": "@byronbroughten/code-style/prettier"` in `package.json`. |
 | `@byronbroughten/code-style/typescript6` | A side-effect import, first in a script whose dependencies use TypeScript's library API, as a rollup config using `@rollup/plugin-typescript` does: every `typescript` import in that process then loads the TypeScript 6 this package installs, since TypeScript 7 ships no library API. A dependency imported statically beside it resolves before it runs, so import that one dynamically. The ESLint preset imports it itself, for typescript-eslint. |
 | `@byronbroughten/code-style/tsconfig.base.json` | `"extends"` in a `tsconfig.json`, which adds its own `target`, `module` and `types`. |
 | `lint-docs` (bin) | A `package.json` script such as `"lint:docs": "lint-docs --published packages/<name>"`. It lints the git repo it runs in; see below. |

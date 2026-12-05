@@ -1,0 +1,14 @@
+// oxfmt's config for this repo's own format check, kept to Prettier's output.
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  // Key order in package.json is the author's; simple-import-sort in eslint owns import order.
+  "sortPackageJson": false,
+  "sortImports": false,
+  "ignorePatterns": [
+    // Hand-curated prose; a formatter rewrites *emphasis* and re-pads wide tables.
+    "*.md",
+  ],
+}
