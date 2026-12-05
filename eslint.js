@@ -1,7 +1,6 @@
 import "./typescript6.js";
 
 import eslint from "@eslint/js";
-import nodePlugin from "eslint-plugin-n";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 
@@ -38,7 +37,6 @@ export const eslintPreset = [
   tseslint.configs.recommended,
   {
     plugins: {
-      n: nodePlugin,
       "simple-import-sort": simpleImportSort,
       style: {
         rules: {
@@ -49,8 +47,6 @@ export const eslintPreset = [
     },
     rules: {
       "simple-import-sort/imports": "error",
-      // Each package declares what it imports, so it installs alone.
-      "n/no-extraneous-import": "error",
       "style/no-cross-package-import": "error",
       "style/private-helper-uses-this": "error",
       "@typescript-eslint/consistent-type-imports": [
