@@ -26,7 +26,7 @@ Each test still starts from a clean fixture, and only the first pays to build it
 
 ### A run of the code under test costing more than a few milliseconds runs once per scenario, and each test asserts on that run's result
 
-A test runs its own only when its setup differs. Each test that runs the subject in full to read one part of the same output adds a full run, though each looks reasonable on its own.
+Each test that runs the subject in full to read one part of the same output adds a full run, though each looks reasonable on its own. A test whose setup differs is a different scenario, so there is no run for it to share.
 
 ### A test never really waits: time goes through an injected clock or fake timers
 
