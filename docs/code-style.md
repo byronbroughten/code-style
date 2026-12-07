@@ -99,6 +99,7 @@ One line per rule. The reasoning and worked examples are one file away. Open a r
 - **A test needing a value on one side of a tunable default pins that setting in its fixture**; only a test of the default itself reads it ([why](./code-style/tests.md#a-test-pins-the-tunable-default-it-depends-on)).
 - **A test starts a process only when that process is what it tests.**
 - **A fixture costing more than a few milliseconds is built once per file and copied or reset for each test.**
+- **A run of the code under test costing more than a few milliseconds runs once per scenario, and each test asserts on that run's result**; a test runs its own only when its setup differs.
 - **A test never really waits: time goes through an injected clock or fake timers.**
 - **A test reaches no network and opens no real port.**
 

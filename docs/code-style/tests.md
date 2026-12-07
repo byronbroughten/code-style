@@ -18,11 +18,15 @@ A package's tests run before any change to it, or to a package it depends on, is
 
 ### A test starts a process only when that process is what it tests
 
-Spawning a process costs far more than a function call, and most of a test's behaviour doesn't depend on it.
+Spawning a process costs far more than a function call, and most of a test's behaviour doesn't depend on it. Tests that do start one share each run, by [the rule on costly runs](#a-run-of-the-code-under-test-costing-more-than-a-few-milliseconds-runs-once-per-scenario-and-each-test-asserts-on-that-runs-result).
 
 ### A fixture costing more than a few milliseconds is built once per file and copied or reset for each test
 
 Each test still starts from a clean fixture, and only the first pays to build it.
+
+### A run of the code under test costing more than a few milliseconds runs once per scenario, and each test asserts on that run's result
+
+A test runs its own only when its setup differs. Each test that runs the subject in full to read one part of the same output adds a full run, though each looks reasonable on its own.
 
 ### A test never really waits: time goes through an injected clock or fake timers
 
