@@ -14,7 +14,7 @@ A default such as a limit threshold gets tuned without touching any test. A test
 
 ## Module state in a project without per-file isolation
 
-A project set to `isolate: false` runs its test files in one worker over one module cache, so a module's state, an automock's implementation and a module loaded behind `vi.doMock` outlive the file that set them, and reach whichever file the worker runs next. A project switches only when a whole-suite check with isolation off measured faster than with it on, and each setting's comment in its Vitest config gives the measurement.
+A project set to `isolate: false` lets the test files that land in one worker share that worker's module cache, so a module's state, an automock's implementation and a module loaded behind `vi.doMock` outlive the file that set them, and reach whichever file the worker runs next. A project switches only when a whole-suite check with isolation off measured faster than with it on, and each setting's comment in its Vitest config gives the measurement.
 
 | Project | Isolation | What resets between files |
 | --- | --- | --- |
