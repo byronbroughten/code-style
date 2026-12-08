@@ -12,6 +12,21 @@ The settled rule in `docs/code-style.md` asks a test to assert what a caller can
 
 A default such as a limit threshold gets tuned without touching any test. A test that leans on the default's current value, by reading 0.95 as "past the pause", breaks once the default moves above 0.95, even though the behaviour under test is unchanged. Pinning the setting in the test's fixture keeps the test's reading and the threshold it's measured against in one place, so a printed figure such as "95%" can stay a literal. A test whose subject is the default itself, such as "holds a step at the default 5-hour pause", reads the default instead of copying its number, so it follows each retune.
 
+## Module state in a project without per-file isolation
+
+A project set to `isolate: false` runs its test files in one worker over one module cache, so a module's state, an automock's implementation and a module loaded behind `vi.doMock` outlive the file that set them, and reach whichever file the worker runs next. A project switches only when a whole-suite check with isolation off measured faster than with it on, and each setting's comment in its Vitest config gives the measurement.
+
+| Project | Isolation | What resets between files |
+| --- | --- | --- |
+| The framework's `framework`, `valueKinds` and `scripts` | off | Each setup file empties the config registers before installing its own ([the framework's testing doc](https://github.com/byronbroughten/sheets-framework/blob/master/docs/testing.md#three-test-programs-three-config-sets)). |
+| `utils` | off | Its config's `restoreMocks` and `unstubGlobals`. |
+| The workspace root's `root`: its hooks, skills and scripts | off | The root config's `restoreMocks` and `unstubGlobals`. A file that automocks a module with `vi.mock` resets those mocks in `afterEach` as well as `beforeEach`, so its last test's implementations don't reach the next file. A file that reloads a module behind `vi.doMock` calls `vi.resetModules()` after `vi.doUnmock`, so a later file doesn't import the copy bound to the fake. |
+| The workspace root's `runner` | off | The root config's `restoreMocks` and `unstubGlobals`. A file that mocks `node:fs` resets modules before its imports with `vi.hoisted(() => vi.resetModules())`, since an earlier file may have loaded them over the real one. A shared fixture registers its hooks from a `use…()` function each file calls, never at its top level, which would reach only the first file to load it. |
+| `code-style` | on | Its two files ran inside run-to-run noise either way. |
+| The workspace root's `real-estate` | on | Not a candidate. |
+
+**A test that needs fresh module state gets it one way: a reset the module exposes for tests, as the framework's `resetInstalledConfigs`, or `vi.resetModules()` followed by a dynamic `import()`.** In a file with a `vi.mock`, Vitest hoists the mock and turns the static imports into dynamic ones after it, so `vi.hoisted(() => vi.resetModules())` is that same route. A test-only reset is called from a setup file or a test hook, never from production code.
+
 ## Test speed
 
 A package's tests run before any change to it, or to a package it depends on, is called done, so a cost in one test is paid on every such run, and a suite gets slow one reasonable-looking test at a time.

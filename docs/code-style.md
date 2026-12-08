@@ -97,6 +97,7 @@ One line per rule. The reasoning and worked examples are one file away. Open a r
 - **A test file splits by subject when its top-level `describe` blocks share nothing but setup, and the shared setup moves to a sibling fixture module**, as a class splits ([why](./code-style/class-shape.md#split-a-class-when-its-helpers-fall-into-groups-that-share-nothing)).
 - **Assert the outcome a caller can observe, not the calls made to reach it.** A call count stands only where the count is itself the contract.
 - **A test needing a value on one side of a tunable default pins that setting in its fixture**; only a test of the default itself reads it ([why](./code-style/tests.md#a-test-pins-the-tunable-default-it-depends-on)).
+- **In a project without per-file isolation, a test file leaves each module it mocks or reloads as it found it, and gets fresh module state only from a reset the module exposes for tests, or `vi.resetModules()` then a dynamic import** ([which projects, and what each resets](./code-style/tests.md#module-state-in-a-project-without-per-file-isolation)).
 - **A test starts a process only when that process is what it tests.**
 - **A fixture costing more than a few milliseconds is built once per file and copied or reset for each test.**
 - **A run of the code under test costing more than a few milliseconds runs once per scenario, and each test asserts on that run's result**; a test runs its own only when its setup differs.
