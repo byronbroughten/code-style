@@ -7,11 +7,11 @@ const afterHooks = new Set(["afterEach", "afterAll"]);
 const loadTimeCallers = new Set(["describe"]);
 const tempDirMakers = new Set(["mkdtemp", "mkdtempSync"]);
 // The vi calls that leave a mocked or reloaded module as the file found it, by what needs restoring.
-const restoresOf = {
-  mock: ["resetAllMocks", "restoreAllMocks", "resetModules"],
-  doMock: ["resetModules"],
-  resetModules: ["resetModules"],
-};
+const restoresOf = new Map([
+  ["mock", ["resetAllMocks", "restoreAllMocks", "resetModules"]],
+  ["doMock", ["resetModules"]],
+  ["resetModules", ["resetModules"]],
+]);
 
 /** @type {import("eslint").Rule.RuleModule} */
 export const testModuleIsolation = {
@@ -27,7 +27,7 @@ export const testModuleIsolation = {
     },
   },
   create(context) {
-    /** @type {{ node: CallExpression, method: keyof typeof restoresOf }[]} */
+    /** @type {{ node: CallExpression, restores: string[] }[]} */
     const needsRestore = [];
     /** @type {CallExpression[]} */
     const resetsBeforeReload = [];
@@ -43,10 +43,11 @@ export const testModuleIsolation = {
         const callers = callersOf(ancestors);
         const viMethod = viMethodOf(node);
         if (viMethod !== undefined) {
+          const restores = restoresOf.get(viMethod);
           if (callers.some((caller) => afterHooks.has(caller))) {
             restoredBy.add(viMethod);
-          } else if (Object.hasOwn(restoresOf, viMethod)) {
-            needsRestore.push({ node, method: viMethod });
+          } else if (restores !== undefined) {
+            needsRestore.push({ node, restores });
             if (
               viMethod === "resetModules" &&
               !callers.includes("vi.hoisted")
@@ -64,8 +65,7 @@ export const testModuleIsolation = {
         }
       },
       "Program:exit"() {
-        for (const { node, method } of needsRestore) {
-          const restores = restoresOf[method];
+        for (const { node, restores } of needsRestore) {
           if (restores.some((each) => restoredBy.has(each))) continue;
           context.report({
             node,
@@ -88,11 +88,10 @@ export const testModuleIsolation = {
 /** @param {Node[]} ancestors */
 function callersOf(ancestors) {
   const callers = [];
-  for (let index = ancestors.length - 1; index > 0; index -= 1) {
-    const node = ancestors[index];
-    const parent = ancestors[index - 1];
-    if (!isFunction(node)) continue;
-    callers.push(
+  for (const [index, node] of ancestors.entries()) {
+    const parent = index > 0 ? ancestors[index - 1] : undefined;
+    if (parent === undefined || !isFunction(node)) continue;
+    callers.unshift(
       parent.type === "CallExpression" ? calleePathOf(parent.callee) : "",
     );
   }
@@ -115,7 +114,10 @@ function isFunction(node) {
 }
 
 // `it.each(rows)` and `describe.skip` name their base call, so `it.each(rows)(name, fn)` reads as `it`.
-/** @param {Node} callee */
+/**
+ * @param {Node} callee
+ * @returns {string}
+ */
 function calleePathOf(callee) {
   if (callee.type === "Identifier") return callee.name;
   if (callee.type === "CallExpression") return calleePathOf(callee.callee);
