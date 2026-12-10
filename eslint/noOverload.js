@@ -13,7 +13,7 @@ export const noOverload = {
       /** @param {any} node */
       TSDeclareFunction(node) {
         const name = node.id?.name;
-        if (name !== undefined && hasImplementation(node, name)) {
+        if (name !== undefined && hasImplementation({ node, name })) {
           context.report({ node, messageId: "overload" });
         }
       },
@@ -52,11 +52,10 @@ export const noOverload = {
 };
 
 /**
- * @param {any} node
- * @param {string} name
+ * @param {{ node: any, name: string }} declared
  * @returns {boolean}
  */
-function hasImplementation(node, name) {
+function hasImplementation({ node, name }) {
   const statement = isExport(node.parent) ? node.parent : node;
   return statement.parent.body.some(
     /** @param {any} sibling */
