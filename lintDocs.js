@@ -28,7 +28,8 @@ const files = git([
 ])
   .split("\n")
   .filter(
-    (file) => file && !file.endsWith("/") && existsSync(posix.join(root, file)),
+    (file) =>
+      file !== "" && !file.endsWith("/") && existsSync(posix.join(root, file)),
   );
 
 const docs = Object.fromEntries(
