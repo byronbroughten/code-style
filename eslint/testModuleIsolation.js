@@ -6,11 +6,11 @@ const afterHooks = new Set(["afterEach", "afterAll"]);
 // A describe body runs once, as the file loads, so what it makes is made at the module's top level.
 const loadTimeCallers = new Set(["describe"]);
 const tempDirMakers = new Set(["mkdtemp", "mkdtempSync"]);
-// The vi calls that leave a mocked or reloaded module as the file found it, by what needs restoring.
+// The vi calls that leave a mocked or reloaded module as the file found it, by what needs restoring: any one set, each call in the set (tests.md's "Module state" section).
 const restoresOf = new Map([
-  ["mock", ["resetAllMocks", "restoreAllMocks", "resetModules"]],
-  ["doMock", ["resetModules"]],
-  ["resetModules", ["resetModules"]],
+  ["mock", [["resetAllMocks"], ["restoreAllMocks"], ["resetModules"]]],
+  ["doMock", [["doUnmock", "resetModules"]]],
+  ["resetModules", [["resetModules"]]],
 ]);
 
 /** @type {import("eslint").Rule.RuleModule} */
@@ -27,15 +27,20 @@ export const testModuleIsolation = {
     },
   },
   create(context) {
-    /** @type {{ node: CallExpression, restores: string[] }[]} */
+    /** @type {{ node: CallExpression, restores: string[][] }[]} */
     const restorableCalls = [];
-    /** @type {CallExpression[]} */
+    /** @type {{ node: CallExpression, scope: Node | undefined }[]} */
     const resetsBeforeReload = [];
+    /** @type {{ start: number, scope: Node | undefined }[]} */
+    const dynamicImports = [];
     const restoredBy = new Set();
-    let hasDynamicImport = false;
     return {
-      ImportExpression() {
-        hasDynamicImport = true;
+      /** @param {import("estree").ImportExpression & import("eslint").Rule.NodeParentExtension} node */
+      ImportExpression(node) {
+        dynamicImports.push({
+          start: startOf(node),
+          scope: scopeOf(context.sourceCode.getAncestors(node)),
+        });
       },
       /** @param {CallExpression & import("eslint").Rule.NodeParentExtension} node */
       CallExpression(node) {
@@ -52,7 +57,7 @@ export const testModuleIsolation = {
               viMethod === "resetModules" &&
               !callers.includes("vi.hoisted")
             ) {
-              resetsBeforeReload.push(node);
+              resetsBeforeReload.push({ node, scope: scopeOf(ancestors) });
             }
           }
           return;
@@ -66,18 +71,26 @@ export const testModuleIsolation = {
       },
       "Program:exit"() {
         for (const { node, restores } of restorableCalls) {
-          if (restores.some((each) => restoredBy.has(each))) continue;
+          if (
+            restores.some((set) => set.every((each) => restoredBy.has(each)))
+          ) {
+            continue;
+          }
           context.report({
             node,
             messageId: "unrestored",
             data: {
-              restores: restores.map((each) => `vi.${each}()`).join(" or "),
+              restores: restores
+                .map((set) => set.map((each) => `vi.${each}()`).join(" and "))
+                .join(" or "),
             },
           });
         }
-        if (hasDynamicImport) return;
-        for (const node of resetsBeforeReload) {
-          context.report({ node, messageId: "staticReload" });
+        for (const { node, scope } of resetsBeforeReload) {
+          const isReloaded = dynamicImports.some(
+            (each) => each.scope === scope && each.start > startOf(node),
+          );
+          if (!isReloaded) context.report({ node, messageId: "staticReload" });
         }
       },
     };
@@ -96,6 +109,17 @@ function callersOf(ancestors) {
     );
   }
   return callers;
+}
+
+// The innermost function around the node, or the program, where a reset must be followed by its reload.
+/** @param {Node[]} ancestors */
+function scopeOf(ancestors) {
+  return ancestors.findLast(isFunction) ?? ancestors[0];
+}
+
+/** @param {Node} node */
+function startOf(node) {
+  return node.range?.[0] ?? 0;
 }
 
 /** @param {{ ancestors: Node[], callers: string[] }} place */
