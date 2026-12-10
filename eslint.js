@@ -1,6 +1,7 @@
 import "./typescript6.js";
 
 import eslint from "@eslint/js";
+import perfectionist from "eslint-plugin-perfectionist";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
@@ -36,6 +37,26 @@ export const styleSyntax = [
     message: "Exports are named, so every import spells the name it wants.",
   },
 ];
+// A member takes the group of the most specific name it matches, so a `private` or `#` method is a helper and every other method, static or protected, is public; a property holding a function is a field.
+const memberOrder = {
+  type: "unsorted",
+  customGroups: [
+    {
+      groupName: "static-init",
+      selector: "method",
+      modifiers: ["static"],
+      elementNamePattern: "^init$",
+    },
+  ],
+  groups: [
+    "static-init",
+    ["index-signature", "property", "accessor-property", "static-block"],
+    "constructor",
+    ["get-method", "set-method"],
+    "method",
+    "private-method",
+  ],
+};
 
 export const eslintPreset = [
   { ignores: ["**/dist/**", "**/coverage/**"] },
@@ -43,6 +64,7 @@ export const eslintPreset = [
   tseslint.configs.recommended,
   {
     plugins: {
+      perfectionist,
       "simple-import-sort": simpleImportSort,
       unicorn,
       style: {
@@ -68,6 +90,8 @@ export const eslintPreset = [
       "no-nested-ternary": "error",
       // The plugin's one rule turned on; its fix rewrites a call as `for…of`.
       "unicorn/no-array-for-each": "error",
+      // The plugin's one rule turned on; its fix moves members between groups and keeps each group's own order.
+      "perfectionist/sort-classes": ["error", memberOrder],
       // `no-empty`, from the recommended set, refuses an empty catch; this refuses a rethrow that drops the caught error.
       "preserve-caught-error": "error",
       "@typescript-eslint/consistent-type-imports": [

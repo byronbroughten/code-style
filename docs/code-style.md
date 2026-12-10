@@ -44,7 +44,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Normative` **`extends` is allowed only for `Error` families; shared state is one plain container with no methods, passed as `{ state }`** ([ADR 0001](./adr/0001-no-class-inheritance-for-sharing-code-only-error-families-extend.md)).
 - `Normative` **Behaviour lives on the class that owns its data, and a slice with behaviour of its own is a small class owning that data**; a helper that only renames or forwards is deleted ([why](./code-style/class-shape.md#behaviour-lives-on-the-class-that-owns-its-data)).
 - `Normative` **A class's props are what it is for its whole lifetime; a value one call needs is an argument to that call.**
-- `Normative` **Member order: `static init()`, fields, the constructor, getters, public methods, then private helpers.**
+- `Lint-backed` **Member order: `static init()`, fields, the constructor, getters, public methods, then private helpers.**
 - `Guidance` **A private helper sits below the first method that calls it.**
 - `Lint-backed` **A private helper that never reads `this` is an unexported module function below the class**; one that reads `this` only to reach a collaborator stays a method.
 - `Guidance` **Helpers sharing a subject and passing nothing between them become one object bundle**, named for the subject and written with method shorthand.
