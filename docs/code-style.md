@@ -62,7 +62,8 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 - `Guidance` **Default to no comments**: a block that would need a comment saying _what_ it does becomes a small method whose name says it.
 - `Guidance` **A comment is one line of "why not the obvious thing", and most code needs none**; a longer why goes in the doc that line links to, or isn't written.
-- `Normative` **No run of `//` lines, and no multi-line block comment but a doc comment, after the file's first statement.**
+- `Lint-backed` **No run of `//` lines after the file's first statement.**
+- `Normative` **No multi-line block comment but a doc comment after the file's first statement.**
 - `Normative` **A file-level navigation block above the exported class is at most 10 lines, and most files have none**; a project may hold the blocks to a list of files.
 - `Normative` **A "why" comment carries over verbatim through a restructure.**
 - `Guidance` **Delete commented-out code in a file you touch.**
@@ -81,7 +82,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **`type` for anything computed from other types; a plain object shape is an `interface`.**
 - `Lint-backed` **Generic parameters are two-letter domain abbreviations**; bare `T`/`K`/`V`/`O` are only for domain-free utilities and tests.
 - `Normative` **A generic parameter carries an `extends` constraint**, outside domain-free utilities and tests.
-- `Normative` **`undefined` is the one "absent" value; `null` appears only where an outside API's types or JSON carry it.**
+- `Lint-backed` **`undefined` is the one "absent" value; `null` appears only where an outside API's types or JSON carry it.**
 - `Normative` `[integrity]` **Parsed outside data is validated, never cast.**
 - `Guidance` **Narrow a type until the empty case can't arise, rather than a branded-string fallback.**
 - `Normative` **A `switch` over a union is exhaustive, with no `default`** ([why](./code-style/type-modeling.md#a-switch-over-a-union-has-no-default)).

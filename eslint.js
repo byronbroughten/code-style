@@ -4,7 +4,9 @@ import eslint from "@eslint/js";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 
+import { noCommentRun } from "./eslint/noCommentRun.js";
 import { noCrossPackageImport } from "./eslint/noCrossPackageImport.js";
+import { noNull } from "./eslint/noNull.js";
 import { privateHelperUsesThis } from "./eslint/privateHelperUsesThis.js";
 
 export const variableNaming = {
@@ -40,14 +42,18 @@ export const eslintPreset = [
       "simple-import-sort": simpleImportSort,
       style: {
         rules: {
+          "no-comment-run": noCommentRun,
           "no-cross-package-import": noCrossPackageImport,
+          "no-null": noNull,
           "private-helper-uses-this": privateHelperUsesThis,
         },
       },
     },
     rules: {
       "simple-import-sort/imports": "error",
+      "style/no-comment-run": "error",
       "style/no-cross-package-import": "error",
+      "style/no-null": "error",
       "style/private-helper-uses-this": "error",
       "@typescript-eslint/consistent-type-imports": [
         "error",
