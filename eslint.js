@@ -79,11 +79,7 @@ export const eslintPreset = [
   {
     languageOptions: {
       parserOptions: {
-        projectService: {
-          allowDefaultProject: defaultProjectFiles,
-          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING:
-            defaultProjectFiles.length,
-        },
+        projectService: { allowDefaultProject: defaultProjectFiles },
       },
     },
   },
