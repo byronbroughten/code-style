@@ -194,6 +194,16 @@ export const eslintPreset = [
       ],
       // `??` where `||` would swap a real `0`, `""` or `false` for a default.
       "@typescript-eslint/prefer-nullish-coalescing": "error",
+      // A condition never tests a string or number for truthiness, so a cell's `""` or `0` isn't read as missing.
+      "@typescript-eslint/strict-boolean-expressions": [
+        "error",
+        {
+          allowString: false,
+          allowNumber: false,
+          allowNullableObject: true,
+          allowNullableBoolean: true,
+        },
+      ],
       "@typescript-eslint/consistent-type-imports": [
         "error",
         { fixStyle: "inline-type-imports" },

@@ -20,6 +20,7 @@ export const noOverload = {
       /** @param {any} node */
       "MethodDefinition[value.type='TSEmptyBodyFunctionExpression']"(node) {
         const name = keyName(node);
+        /** @type {boolean} */
         const isOverload = node.parent.body.some(
           /** @param {any} member */
           (member) =>
@@ -53,15 +54,14 @@ export const noOverload = {
 /**
  * @param {any} node
  * @param {string} name
+ * @returns {boolean}
  */
 function hasImplementation(node, name) {
-  const statement = node.parent.type.startsWith("Export") ? node.parent : node;
+  const statement = isExport(node.parent) ? node.parent : node;
   return statement.parent.body.some(
     /** @param {any} sibling */
     (sibling) => {
-      const declaration = sibling.type.startsWith("Export")
-        ? sibling.declaration
-        : sibling;
+      const declaration = isExport(sibling) ? sibling.declaration : sibling;
       return (
         declaration?.type === "FunctionDeclaration" &&
         declaration.id?.name === name
@@ -70,8 +70,16 @@ function hasImplementation(node, name) {
   );
 }
 
+/**
+ * @param {{ type: string }} node
+ * @returns {boolean}
+ */
+function isExport(node) {
+  return node.type.startsWith("Export");
+}
+
 /** @param {any} member */
 function keyName(member) {
-  if (member.computed) return undefined;
+  if (member.computed === true) return undefined;
   return member.key.name ?? member.key.value;
 }
