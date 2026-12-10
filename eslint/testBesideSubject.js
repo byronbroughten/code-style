@@ -15,13 +15,12 @@ export const testBesideSubject = {
   },
   create(context) {
     return {
-      Program(node) {
+      Program() {
         const name = basename(context.filename);
         if (!testFile.test(name)) return;
         const subjects = subjectsOf(name);
         if (hasSibling({ folder: dirname(context.filename), subjects })) return;
         context.report({
-          node,
           loc: { line: 1, column: 0 },
           messageId: "noSubject",
           data: { subjects: subjects.join(" or ") },

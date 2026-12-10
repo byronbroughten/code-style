@@ -28,7 +28,7 @@ export const testModuleIsolation = {
   },
   create(context) {
     /** @type {{ node: CallExpression, restores: string[] }[]} */
-    const needsRestore = [];
+    const restorableCalls = [];
     /** @type {CallExpression[]} */
     const resetsBeforeReload = [];
     const restoredBy = new Set();
@@ -47,7 +47,7 @@ export const testModuleIsolation = {
           if (callers.some((caller) => afterHooks.has(caller))) {
             restoredBy.add(viMethod);
           } else if (restores !== undefined) {
-            needsRestore.push({ node, restores });
+            restorableCalls.push({ node, restores });
             if (
               viMethod === "resetModules" &&
               !callers.includes("vi.hoisted")
@@ -65,7 +65,7 @@ export const testModuleIsolation = {
         }
       },
       "Program:exit"() {
-        for (const { node, restores } of needsRestore) {
+        for (const { node, restores } of restorableCalls) {
           if (restores.some((each) => restoredBy.has(each))) continue;
           context.report({
             node,
