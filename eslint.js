@@ -37,7 +37,7 @@ export const styleSyntax = [
     message: "Exports are named, so every import spells the name it wants.",
   },
 ];
-// A member takes the group of the most specific name it matches, so a `private` or `#` method is a helper and every other method, static or protected, is public; a property holding a function is a field.
+// A member takes the group of the most specific name it matches, so a `private` or `#` method or accessor is a helper and every other method, static or protected, is public; a property holding a function is a field.
 const memberOrder = {
   type: "unsorted",
   customGroups: [
@@ -54,7 +54,7 @@ const memberOrder = {
     "constructor",
     ["get-method", "set-method"],
     "method",
-    "private-method",
+    ["private-method", "private-get-method", "private-set-method"],
   ],
 };
 
