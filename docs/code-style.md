@@ -48,7 +48,8 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **Member order: `static init()`, fields, the constructor, getters, public methods, then private helpers.**
 - `Guidance` **A private helper sits below the first method that calls it.**
 - `Lint-backed` **A private helper that never reads `this` is an unexported module function below the class**; one that reads `this` only to reach a collaborator stays a method.
-- `Guidance` **Helpers sharing a subject and passing nothing between them become one object bundle**, named for the subject and written with method shorthand.
+- `Guidance` **Helpers sharing a subject and passing nothing between them become one object bundle**, named for the subject.
+- `Lint-backed` **An object literal uses shorthand: a method as `name() {}`, never a `function` property, and `{ name }` for a same-named value.**
 - `Lint-backed` **One class per file, `Error` subclasses included.**
 - `Normative` **Split a class into collaborators when its private helpers fall into groups that share nothing with each other**, never at a method or line count ([why](./code-style/class-shape.md#split-a-class-when-its-helpers-fall-into-groups-that-share-nothing)) (Divergent Change).
 - `Normative` **A split class keeps its public methods as one-line delegations, and its collaborators go in a subfolder named after it.**
@@ -74,7 +75,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 ## Errors
 
 - `Normative` **Throw by default: a plain `throw new Error("specific message")`, and an `Error` subclass only where callers catch the category by type.**
-- `Normative` **A guard throws rather than nests; an exhaustiveness check ends in a trailing `else { throw new Error(...) }`.**
+- `Lint-backed` **A guard throws rather than nests: no `else` after a `return`, no lone `if` inside an `else`; an exhaustiveness check ends in a trailing `throw new Error(...)`**, in an `else` only where the branches before it don't return.
 - `Lint-backed` **`try`/`catch` sits only at a boundary, to handle a specific expected failure or to add context and rethrow with `cause`; a caught error is never swallowed** ([why](./code-style/error-handling.md#catch-only-at-a-boundary)).
 - `Normative` `[integrity]` **Skip-and-log only where one bad item mustn't block the rest, or for best-effort side work; the skip lands in the run's report and leaves no data wrong** ([why](./code-style/error-handling.md#throw-instead-of-skip-and-log)).
 - `Normative` **`Val.assert(value, "label")` for a typed value that may be missing, and `Val.validate` or `Val.is` for untyped outside data**, from `@byronbroughten/utils`.
@@ -102,7 +103,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Normative` **`map` only for a pure transform; a loop with side effects is `for…of`.**
 - `Lint-backed` **`for…in` only in the structural utilities, `@byronbroughten/utils`.**
 - `Guidance` **A mutator returns `this` for chaining.**
-- `Normative` **A helper returns what it produces; no output parameters.**
+- `Lint-backed` **A helper returns what it produces; no output parameters**: a parameter is never reassigned or written through.
 - `Lint-backed` **Standalone units are `function` declarations**; an arrow function is only an inline callback.
 - `Lint-backed` **No nested ternaries**; every other ternary is allowed.
 - `Guidance` **State is a named variable and an explicit `if`, not a wrapper object or a compact operator; `??=` fills in a default, never tracks "computed yet?"** ([why](./code-style/idioms.md#state-is-a-named-flag-not-a-trick)).

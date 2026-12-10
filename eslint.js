@@ -91,6 +91,12 @@ export const eslintPreset = [
       "style/private-helper-uses-this": "error",
       "style/private-member-underscore": "error",
       "no-nested-ternary": "error",
+      // A guard returns rather than nests.
+      "no-else-return": "error",
+      "no-lonely-if": "error",
+      "object-shorthand": "error",
+      // No output parameters: written through counts as well as reassigned.
+      "no-param-reassign": ["error", { props: true }],
       // The plugin's one rule turned on; its fix rewrites a call as `for…of`.
       "unicorn/no-array-for-each": "error",
       // The plugin's one rule turned on; its fix moves members between groups and keeps each group's own order.
