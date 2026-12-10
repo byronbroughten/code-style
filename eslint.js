@@ -52,6 +52,10 @@ const outsideBooleanNames = [
   "boolean",
   "checkbox",
 ];
+// typescript-eslint's types leave its plugin's rules off, though they're there at runtime.
+const namingConventionRule = /** @type {import("eslint").ESLint.Plugin} */ (
+  tseslint.plugin
+).rules?.["naming-convention"];
 // A rule of its own beside naming-convention, so a config replacing that rule's array for some files can't drop it. Object-literal properties are left out.
 const booleanNaming = {
   selector: [
@@ -176,7 +180,7 @@ export const eslintPreset = [
       unicorn,
       style: {
         rules: {
-          "boolean-prefix": tseslint.plugin.rules["naming-convention"],
+          "boolean-prefix": namingConventionRule,
           "camel-case-file-name": camelCaseFileName,
           "class-file-name": classFileName,
           "no-barrel-file": noBarrelFile,
