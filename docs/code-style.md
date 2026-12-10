@@ -43,7 +43,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 - `Normative` **Copies that must change together are extracted by the diff that writes the second copy; copies that only look alike stay** ([why](./code-style/class-shape.md#copies-that-change-together-are-extracted-by-the-second-copys-diff)) (Duplicated Code).
 - `Normative` **`extends` is allowed only for `Error` families; shared state is one plain container with no methods, passed as `{ state }`** ([ADR 0001](./adr/0001-no-class-inheritance-for-sharing-code-only-error-families-extend.md)) (Refused Bequest).
-- `Normative` **Behaviour lives on the class that owns its data, and a slice with behaviour of its own is a small class owning that data** (Feature Envy); a helper that only renames or forwards is deleted (Middle Man) ([why](./code-style/class-shape.md#behaviour-lives-on-the-class-that-owns-its-data)).
+- `Normative` **Behaviour lives on the class that owns its data, and a slice with behaviour of its own is a small class owning that data**; a helper that only renames or forwards is deleted ([why](./code-style/class-shape.md#behaviour-lives-on-the-class-that-owns-its-data)) (Feature Envy, Middle Man).
 - `Normative` **A class's props are what it is for its whole lifetime; a value one call needs is an argument to that call.**
 - `Lint-backed` **Member order: `static init()`, fields, the constructor, getters, public methods, then private helpers.**
 - `Guidance` **A private helper sits below the first method that calls it.**
