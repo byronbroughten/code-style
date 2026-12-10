@@ -2,6 +2,7 @@ import "./typescript6.js";
 
 import eslint from "@eslint/js";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
+import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
 
 import { noChildProcessInTests } from "./eslint/noChildProcessInTests.js";
@@ -43,6 +44,7 @@ export const eslintPreset = [
   {
     plugins: {
       "simple-import-sort": simpleImportSort,
+      unicorn,
       style: {
         rules: {
           "no-child-process-in-tests": noChildProcessInTests,
@@ -64,6 +66,8 @@ export const eslintPreset = [
       "style/private-helper-uses-this": "error",
       "style/private-member-underscore": "error",
       "no-nested-ternary": "error",
+      // The plugin's one rule turned on; its fix rewrites a call as `for…of`.
+      "unicorn/no-array-for-each": "error",
       // `no-empty`, from the recommended set, refuses an empty catch; this refuses a rethrow that drops the caught error.
       "preserve-caught-error": "error",
       "@typescript-eslint/consistent-type-imports": [

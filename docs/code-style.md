@@ -92,7 +92,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 ## Idioms
 
 - `Normative` **A function takes nothing, one positional value, or one object; two or more parameters go in one object, its type inline or named, and once named it stays named**; the exemptions are in [ADR 0002](./adr/0002-a-function-takes-at-most-one-parameter-and-two-or-more-go-in-one-object.md).
-- `Normative` **No `forEach`** ([why](./code-style/idioms.md#forof-over-foreach)).
+- `Lint-backed` **No `forEach`** ([why](./code-style/idioms.md#forof-over-foreach)).
 - `Normative` **`map` only for a pure transform; a loop with side effects is `for…of`.**
 - `Lint-backed` **`for…in` only in the structural utilities, `@byronbroughten/utils`.**
 - `Guidance` **A mutator returns `this` for chaining.**
