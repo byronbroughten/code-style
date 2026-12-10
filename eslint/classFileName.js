@@ -1,7 +1,6 @@
 import { baseNameOf } from "./fileNames.js";
 
 /** @typedef {import("estree").Program["body"]} ProgramBody */
-/** @typedef {{ name: string, reported: import("estree").Node }} ExportedClass */
 
 /** @type {import("eslint").Rule.RuleModule} */
 export const classFileName = {
@@ -17,12 +16,12 @@ export const classFileName = {
       /** @param {import("estree").Program} node */
       Program(node) {
         const baseName = baseNameOf(context.filename);
-        for (const { name, reported } of exportedClassesOf(node.body)) {
-          if (name === baseName) continue;
+        for (const classId of exportedClassIdsOf(node.body)) {
+          if (classId.name === baseName) continue;
           context.report({
-            node: reported,
+            node: classId,
             messageId: "classFileName",
-            data: { name },
+            data: { name: classId.name },
           });
         }
       },
@@ -30,31 +29,30 @@ export const classFileName = {
   },
 };
 
-// Each class the file exports, declared as exported or named in a local `export { … }`.
+// The name of each class the file exports, declared as exported or named in a local `export { … }`.
 /**
  * @param {ProgramBody} body
- * @returns {ExportedClass[]}
+ * @returns {import("estree").Identifier[]}
  */
-export function exportedClassesOf(body) {
+export function exportedClassIdsOf(body) {
   const localClasses = new Set(
     body.flatMap((statement) =>
       statement.type === "ClassDeclaration" ? [statement.id.name] : [],
     ),
   );
-  /** @type {ExportedClass[]} */
-  const exported = [];
+  /** @type {import("estree").Identifier[]} */
+  const classIds = [];
   for (const statement of body) {
     if (statement.type !== "ExportNamedDeclaration") continue;
     if (statement.declaration?.type === "ClassDeclaration") {
-      const { id } = statement.declaration;
-      exported.push({ name: id.name, reported: id });
+      classIds.push(statement.declaration.id);
     }
     if (statement.source) continue;
     for (const { local } of statement.specifiers) {
       if (local.type === "Identifier" && localClasses.has(local.name)) {
-        exported.push({ name: local.name, reported: local });
+        classIds.push(local);
       }
     }
   }
-  return exported;
+  return classIds;
 }

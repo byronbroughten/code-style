@@ -66,19 +66,14 @@ function forwardedSourcesOf({ statement, imported }) {
     return undefined;
   }
   if (statement.source) return [String(statement.source.value)];
-  const sources = statement.specifiers.map(({ local }) =>
-    local.type === "Identifier" ? imported.get(local.name) : undefined,
-  );
-  return sources.length === 0 ? undefined : definedOrUndefined(sources);
-}
-
-/**
- * @param {(string | undefined)[]} sources
- * @returns {string[] | undefined}
- */
-function definedOrUndefined(sources) {
-  const defined = sources.filter((source) => source !== undefined);
-  return defined.length === sources.length ? defined : undefined;
+  const sources = statement.specifiers.flatMap(({ local }) => {
+    const source =
+      local.type === "Identifier" ? imported.get(local.name) : undefined;
+    return source === undefined ? [] : [source];
+  });
+  const isEveryNameImported =
+    sources.length > 0 && sources.length === statement.specifiers.length;
+  return isEveryNameImported ? sources : undefined;
 }
 
 /**

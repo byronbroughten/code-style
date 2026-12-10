@@ -1,4 +1,4 @@
-import { exportedClassesOf } from "./classFileName.js";
+import { exportedClassIdsOf } from "./classFileName.js";
 import {
   baseNameOf,
   isCamelCase,
@@ -24,7 +24,7 @@ export const camelCaseFileName = {
       Program(node) {
         const baseName = baseNameOf(context.filename);
         if (isCamelCase(baseName)) return;
-        if (exportedClassesOf(node.body).length > 0) return;
+        if (exportedClassIdsOf(node.body).length > 0) return;
         if (isTestFile(context.filename) && isPascalCase(baseName)) return;
         if (exportedNamesOf(node.body).includes(baseName)) return;
         context.report({
