@@ -1,4 +1,4 @@
-// An overload is a bodiless signature beside a same-named implementation; an ambient declaration has no implementation, so it passes.
+// An overload is a bodiless signature beside a same-named implementation, or a shape's repeated method signature; an ambient function declaration has no implementation, so it passes.
 /** @type {import("eslint").Rule.RuleModule} */
 export const noOverload = {
   meta: {
@@ -29,6 +29,20 @@ export const noOverload = {
             keyName(member) === name,
         );
         if (name !== undefined && isOverload) {
+          context.report({ node, messageId: "overload" });
+        }
+      },
+      // A shape has no implementation, so each method signature after a same-named one is the overload.
+      /** @param {any} node */
+      TSMethodSignature(node) {
+        const name = keyName(node);
+        const members = node.parent.body ?? node.parent.members;
+        const first = members.find(
+          /** @param {any} member */
+          (member) =>
+            member.type === "TSMethodSignature" && keyName(member) === name,
+        );
+        if (name !== undefined && first !== node) {
           context.report({ node, messageId: "overload" });
         }
       },
