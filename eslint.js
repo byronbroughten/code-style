@@ -20,6 +20,9 @@ import { noOverload } from "./eslint/noOverload.js";
 import { privateHelperUsesThis } from "./eslint/privateHelperUsesThis.js";
 import { privateMemberUnderscore } from "./eslint/privateMemberUnderscore.js";
 import { recordPropertyCasingOf } from "./eslint/recordPropertyCasing.js";
+import { syntaxRuleOf } from "./eslint/syntaxRule.js";
+
+export { syntaxRuleOf };
 
 export const variableNaming = {
   selector: "variable",
@@ -50,6 +53,22 @@ export const styleSyntax = [
     message: "Exports are named, so every import spells the name it wants.",
   },
 ];
+// Vitest's call matchers and Jest's aliases for them, `.not` forms included.
+const noCallAssertion = syntaxRuleOf({
+  selector:
+    "CallExpression > MemberExpression.callee > Identifier.property[name=/^(toHaveBeen|toBe)(Last|Nth)?Called|^(last|nth)CalledWith$/]",
+  message:
+    "A test asserts the outcome a caller can observe, a fake's end state included, not the calls it received (code-style.md, Tests). A call count stands only where the count is itself the contract: keep it behind an eslint-disable comment giving that reason.",
+});
+const noSetTimeoutInTests = syntaxRuleOf({
+  selector:
+    "CallExpression:matches([callee.name='setTimeout'], [callee.property.name='setTimeout'])",
+  message:
+    "A test never really waits: time goes through an injected clock or fake timers (code-style.md, Tests).",
+});
+const networkMessage =
+  "A test reaches no network and opens no real port (code-style.md, Tests).";
+const networkModules = ["http", "https", "http2", "net", "tls", "dgram"];
 const codeExtensions = [".ts", ".mts", ".js", ".mjs"];
 const toolConfigs = [
   "eslint.config.mjs",
@@ -108,6 +127,7 @@ export const eslintPreset = [
           "camel-case-file-name": camelCaseFileName,
           "class-file-name": classFileName,
           "no-barrel-file": noBarrelFile,
+          "no-call-assertion": noCallAssertion,
           "no-child-process-in-tests": noChildProcessInTests,
           "no-comment-run": noCommentRun,
           "no-cross-package-import": noCrossPackageImport,
@@ -115,6 +135,7 @@ export const eslintPreset = [
           "generic-constraint": genericConstraint,
           "no-null": noNull,
           "no-overload": noOverload,
+          "no-set-timeout-in-tests": noSetTimeoutInTests,
           "private-helper-uses-this": privateHelperUsesThis,
           "private-member-underscore": privateMemberUnderscore,
           "record-property-casing":
@@ -223,6 +244,18 @@ export const eslintPreset = [
     files: ["**/*.test.{ts,js,mjs}"],
     rules: {
       "style/no-child-process-in-tests": "error",
+      // These two have no fix, so existing violations wait in the suppressions file.
+      "style/no-call-assertion": "error",
+      "style/no-set-timeout-in-tests": "error",
+      // The typescript-eslint twin, so a config's own no-restricted-imports for its tests can't replace it.
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: networkModules
+            .flatMap((name) => [name, `node:${name}`])
+            .map((name) => ({ name, message: networkMessage })),
+        },
+      ],
       "style/generic-constraint": "off",
     },
   },
