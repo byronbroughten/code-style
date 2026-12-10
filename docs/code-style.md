@@ -106,7 +106,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **A helper returns what it produces; no output parameters**: a parameter is never reassigned or written through.
 - `Lint-backed` **Standalone units are `function` declarations**; an arrow function is only an inline callback.
 - `Lint-backed` **No nested ternaries**; every other ternary is allowed.
-- `Guidance` **State is a named variable and an explicit `if`, not a wrapper object or a compact operator; `??=` fills in a default, never tracks "computed yet?"** ([why](./code-style/idioms.md#state-is-a-named-flag-not-a-trick)).
+- `Guidance` **State is a named variable and an explicit `if`, not a wrapper object or a compact operator; `??=` fills in a default or caches a value that is never `undefined`, and a named flag tracks "computed yet?" for one that can be** ([why](./code-style/idioms.md#state-is-a-named-flag-not-a-trick)).
 - `Normative` `[integrity]` **`&&` or `||` yields a value only when every falsy value its left side can hold means absent**; where a `0`, `""` or `false` is real data, use `??`, `?.` or an explicit check.
 
 ## Tests
