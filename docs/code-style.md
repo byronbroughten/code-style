@@ -6,7 +6,7 @@ One line per rule. The reasoning and worked examples are one file away. Open a r
 
 ## Rule tiers
 
-Each rule is one top-level list item that opens with its tier in backticks, then `` `[integrity]` `` where it has the tag, then the bolded rule: `` - `Normative` `[integrity]` **Rule.** ``. The reasoning files hold no rule lines.
+Each rule is one top-level list item that opens with its tier in backticks, then `` `[integrity]` `` where it has the tag, then the bolded rule: `` - `Normative` `[integrity]` **Rule.** ``. A rule that covers a Fowler code smell ends with the smell's name in parentheses, such as "(Feature Envy)". The reasoning files hold no rule lines.
 
 | Mark | Meaning |
 | --- | --- |
@@ -37,22 +37,25 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Guidance` **A name is idiomatic TypeScript and reads to someone new to the codebase**: a term from TS/JS's own vocabulary over a made-up adjective, never jargon named after the mechanism that sets it.
 - `Guidance` **A container word (`data`, `entries`, `result`) is fine in a small scope; a value that travels further is named for the domain type it holds.**
 - `Guidance` **A method name says only what its owner and return type don't.**
+- `Guidance` **A function, variable or type whose name doesn't reveal what it does or holds → rename it**; when no honest name comes, the design is murky (Mysterious Name).
 
 ## Class shape
 
-- `Normative` **Copies that must change together are extracted by the diff that writes the second copy; copies that only look alike stay** ([why](./code-style/class-shape.md#copies-that-change-together-are-extracted-by-the-second-copys-diff)).
-- `Normative` **`extends` is allowed only for `Error` families; shared state is one plain container with no methods, passed as `{ state }`** ([ADR 0001](./adr/0001-no-class-inheritance-for-sharing-code-only-error-families-extend.md)).
-- `Normative` **Behaviour lives on the class that owns its data, and a slice with behaviour of its own is a small class owning that data**; a helper that only renames or forwards is deleted ([why](./code-style/class-shape.md#behaviour-lives-on-the-class-that-owns-its-data)).
+- `Normative` **Copies that must change together are extracted by the diff that writes the second copy; copies that only look alike stay** ([why](./code-style/class-shape.md#copies-that-change-together-are-extracted-by-the-second-copys-diff)) (Duplicated Code).
+- `Normative` **`extends` is allowed only for `Error` families; shared state is one plain container with no methods, passed as `{ state }`** ([ADR 0001](./adr/0001-no-class-inheritance-for-sharing-code-only-error-families-extend.md)) (Refused Bequest).
+- `Normative` **Behaviour lives on the class that owns its data, and a slice with behaviour of its own is a small class owning that data** (Feature Envy); a helper that only renames or forwards is deleted (Middle Man) ([why](./code-style/class-shape.md#behaviour-lives-on-the-class-that-owns-its-data)).
 - `Normative` **A class's props are what it is for its whole lifetime; a value one call needs is an argument to that call.**
 - `Lint-backed` **Member order: `static init()`, fields, the constructor, getters, public methods, then private helpers.**
 - `Guidance` **A private helper sits below the first method that calls it.**
 - `Lint-backed` **A private helper that never reads `this` is an unexported module function below the class**; one that reads `this` only to reach a collaborator stays a method.
 - `Guidance` **Helpers sharing a subject and passing nothing between them become one object bundle**, named for the subject and written with method shorthand.
 - `Lint-backed` **One class per file, `Error` subclasses included.**
-- `Normative` **Split a class into collaborators when its private helpers fall into groups that share nothing with each other**, never at a method or line count ([why](./code-style/class-shape.md#split-a-class-when-its-helpers-fall-into-groups-that-share-nothing)).
+- `Normative` **Split a class into collaborators when its private helpers fall into groups that share nothing with each other**, never at a method or line count ([why](./code-style/class-shape.md#split-a-class-when-its-helpers-fall-into-groups-that-share-nothing)) (Divergent Change).
 - `Normative` **A split class keeps its public methods as one-line delegations, and its collaborators go in a subfolder named after it.**
 - `Normative` **Collaborators layer without import cycles: each builds the ones below it, and a getter back to the coordinator is the one upward reference** ([why](./code-style/class-shape.md#a-split-class-layers-its-collaborators)).
 - `Guidance` **A collaborator is named `<Subject><Role>`, plus the tier word where the codebase has tiers**: the role is an agent noun, or a plain descriptive noun where no verb fits ([why](./code-style/naming.md#a-collaborator-is-subjectrole)).
+- `Guidance` **A caller walking a long chain like `a.b().c().d()` it shouldn't depend on → hide the walk behind one method on the first object** (Message Chains).
+- `Guidance` **One logical change that forces scattered edits across many files → gather what changes together into one module** (Shotgun Surgery).
 
 ## Getters
 
@@ -88,6 +91,9 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Normative` **A `switch` over a union is exhaustive, with no `default`** ([why](./code-style/type-modeling.md#a-switch-over-a-union-has-no-default)).
 - `Guidance` **An optional parameter that switches a function to a second job means a second function**; no overload loosens a constraint for one caller.
 - `Normative` **Use the named type that already exists over an inline shape**, for a field, a return type or a parameter object.
+- `Guidance` **A primitive or string standing in for a domain concept → give the concept its own small type** (Primitive Obsession).
+- `Guidance` **The same few fields or parameters travelling together → bundle them into one type and pass that** (Data Clumps).
+- `Guidance` **The same `switch` or `if` cascade on the same type recurring across sites → replace it with polymorphism, or one map both sites share** (Repeated Switches).
 
 ## Idioms
 
