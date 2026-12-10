@@ -110,6 +110,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **No nested ternaries**; every other ternary is allowed.
 - `Guidance` **State is a named variable and an explicit `if`, not a wrapper object or a compact operator; `??=` fills in a default or caches a value that is never `undefined`, and a named flag tracks "computed yet?" for one that can be** ([why](./code-style/idioms.md#state-is-a-named-flag-not-a-trick)).
 - `Lint-backed` `[integrity]` **`&&` or `||` yields a value only when every falsy value its left side can hold means absent**; where a `0`, `""` or `false` is real data, use `??`, `?.` or an explicit check.
+- `Lint-backed` `[integrity]` **A condition tests only a boolean, a nullable boolean or a nullable object**; a fix that changes which values count as missing, such as a cell's `0` or `""`, gets a test pinning that case.
 
 ## Tests
 
