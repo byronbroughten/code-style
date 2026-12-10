@@ -371,7 +371,7 @@ describe("checkDocs", () => {
       "| Naming | [naming](./code-style/naming.md) |",
     ].join("\n");
     function tiered(...ruleLines: string[]): string {
-      return `# Style\n\nThe lead.\n\n${tierKey}\n\n## Rules\n\nA prose paragraph.\n\n${ruleLines.join("\n")}\n`;
+      return `# Style\n\n- A lead bullet, untiered.\n\n${tierKey}\n\n## Rules\n\nA prose paragraph.\n\n${ruleLines.join("\n")}\n`;
     }
     // A reasoning file holds no rule lines, so its bullets go unchecked.
     const reasoning = {
@@ -395,6 +395,10 @@ describe("checkDocs", () => {
             "- `Lint-backed` `[integrity]` **A rule**; its exception.",
             "- `Guidance` **A rule.**",
             "  - a nested bullet with no tier",
+            "",
+            "| An | example table |",
+            "| --- | --- |",
+            "| untiered | row |",
           ),
         }),
       ).toEqual([]);
@@ -446,20 +450,6 @@ describe("checkDocs", () => {
           line: ruleLine,
           message:
             'rule line\'s "[security]" isn\'t a tag; "[integrity]" is the only tag',
-        },
-      ]);
-    });
-
-    it("checks a table-form file's rows, past its header", () => {
-      expect(
-        failureAt(
-          "| Rule | Why |\n| --- | --- |\n| `Normative` **A rule.** | x |\n| **A rule.** | x |",
-        ),
-      ).toEqual([
-        {
-          line: ruleLine + 3,
-          message:
-            'rule line has no Rule tier; open it with "Lint-backed", "Normative" or "Guidance" in backticks',
         },
       ]);
     });

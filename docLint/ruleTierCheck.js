@@ -7,8 +7,6 @@ import { markdown } from "./markdown.js";
 const ruleTier = {
   // A doc with this heading keys its tiers there and holds tiered rule lines; its reasoning files have none.
   heading: "## Rule tiers",
-  // Sections of a tiered doc whose tables key or route, so hold no rule lines.
-  untieredSections: new Set(["## Rule tiers", "## Reasoning files"]),
   tiers: ["Lint-backed", "Normative", "Guidance"],
   tag: "[integrity]",
 };
@@ -24,7 +22,7 @@ export const ruleTierCheck = {
       .some(({ content }) => content.trimEnd() === ruleTier.heading);
   },
 
-  // A rule line is a top-level list item, or a table row past its header, and opens with its tier, then the tag where it has it, in backticks.
+  // A rule line is a top-level list item below the lead, outside the tier key's section, and opens with its tier, then the tag where it has it, in backticks.
   /**
    * @param {string} text
    * @param {Report} report
@@ -42,15 +40,13 @@ export const ruleTierCheck = {
 function ruleLinesOf(text) {
   /** @type {ProseLine[]} */
   const ruleLines = [];
-  let section = "";
-  let tableRow = 0;
+  /** @type {string | undefined} */
+  let section;
   for (const prose of markdown.proseLines(text)) {
     const { content } = prose;
     if (/^##\s/.test(content)) section = content.trimEnd();
-    tableRow = content.startsWith("|") ? tableRow + 1 : 0;
-    if (ruleTier.untieredSections.has(section)) continue;
-    // A table's first two rows are its header and separator.
-    if (/^([-*+]|\d+\.)\s/.test(content) || tableRow > 2) {
+    const isRuleSection = section !== undefined && section !== ruleTier.heading;
+    if (isRuleSection && /^([-*+]|\d+\.)\s/.test(content)) {
       ruleLines.push(prose);
     }
   }
@@ -80,10 +76,10 @@ function markProblemOf(content) {
   return undefined;
 }
 
-// The backticked marks the line opens with, after its list or table marker.
+// The backticked marks the line opens with, after its list marker.
 /** @param {string} content */
 function marksOf(content) {
-  const body = content.replace(/^(?:[-*+]|\d+\.|\|)\s*/, "");
+  const body = content.replace(/^(?:[-*+]|\d+\.)\s*/, "");
   const opening = /^(?:`[^`]+`\s*)*/.exec(body)?.[0] ?? "";
   return [...opening.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? "");
 }
