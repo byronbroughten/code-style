@@ -10,5 +10,7 @@
   "ignorePatterns": [
     // Hand-curated prose; a formatter rewrites *emphasis* and re-pads wide tables.
     "*.md",
+    // Written by ESLint's --suppress-rule and --prune-suppressions in its own shape. Formatting it makes every prune a spurious diff.
+    "eslint-suppressions.json",
   ],
 }
