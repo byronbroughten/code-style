@@ -1,5 +1,8 @@
 import { baseNameOf, isDeclaredEntry } from "./fileNames.js";
 
+/** @typedef {import("estree").Program["body"]} ProgramBody */
+/** @typedef {ProgramBody[number]} TopLevel */
+
 // A barrel is a file whose every statement re-exports: `export … from`, or an import whose names an `export { … }` forwards.
 /** @type {import("eslint").Rule.RuleModule} */
 export const noBarrelFile = {
@@ -27,15 +30,20 @@ export const noBarrelFile = {
 };
 
 // The specifiers a file re-exports from, or undefined when any statement does more than re-export.
+/**
+ * @param {ProgramBody} body
+ * @returns {string[] | undefined}
+ */
 function reExportSourcesOf(body) {
-  if (body.length === 0) return undefined;
+  /** @type {Map<string, string>} */
   const imported = new Map();
   for (const statement of body) {
     if (statement.type !== "ImportDeclaration") continue;
     for (const specifier of statement.specifiers) {
-      imported.set(specifier.local.name, statement.source.value);
+      imported.set(specifier.local.name, String(statement.source.value));
     }
   }
+  /** @type {string[]} */
   const sources = [];
   for (const statement of body) {
     if (statement.type === "ImportDeclaration") continue;
@@ -46,22 +54,37 @@ function reExportSourcesOf(body) {
   return sources.length === 0 ? undefined : sources;
 }
 
+/**
+ * @param {{ statement: TopLevel, imported: Map<string, string> }} reExport
+ * @returns {string[] | undefined}
+ */
 function forwardedSourcesOf({ statement, imported }) {
   if (statement.type === "ExportAllDeclaration") {
-    return [statement.source.value];
+    return [String(statement.source.value)];
   }
   if (statement.type !== "ExportNamedDeclaration" || statement.declaration) {
     return undefined;
   }
-  if (statement.source) return [statement.source.value];
+  if (statement.source) return [String(statement.source.value)];
   const sources = statement.specifiers.map(({ local }) =>
-    imported.get(local.name),
+    local.type === "Identifier" ? imported.get(local.name) : undefined,
   );
-  return sources.includes(undefined) || sources.length === 0
-    ? undefined
-    : sources;
+  return sources.length === 0 ? undefined : definedOrUndefined(sources);
 }
 
+/**
+ * @param {(string | undefined)[]} sources
+ * @returns {string[] | undefined}
+ */
+function definedOrUndefined(sources) {
+  const defined = sources.filter((source) => source !== undefined);
+  return defined.length === sources.length ? defined : undefined;
+}
+
+/**
+ * @param {{ filename: string, sources: string[] }} file
+ * @returns {boolean}
+ */
 function isReassembly({ filename, sources }) {
   const subfolder = `./${baseNameOf(filename)}/`;
   return sources.every((source) => source.startsWith(subfolder));
