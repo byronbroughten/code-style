@@ -33,7 +33,8 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **A constant is camelCase**; an outside API's enum strings are values, not names, and keep its spelling.
 - `Lint-backed` **A property of a record or schema we define is camelCase; one mirroring an outside wire shape keeps that API's spelling**, as a quoted key or in a file its package exempts.
 - `Lint-backed` **A leading `_` marks exactly the private members.**
-- `Normative` **A boolean is a third-person statement with a prefix, `is`, `has`, `can`, `should`, `was`, `will`, `needs` or `does`, and defaults to `false`**; an object-literal property is exempt from the prefix ([why](./code-style/naming.md#a-boolean-is-a-third-person-statement)).
+- `Lint-backed` **A boolean is a third-person statement starting with `is`, `has`, `can` or `should`**; an object-literal property and an outside API's name are exempt ([why](./code-style/naming.md#a-boolean-is-a-third-person-statement)).
+- `Normative` **A boolean defaults to `false`.**
 - `Guidance` **A name is idiomatic TypeScript and reads to someone new to the codebase**: a term from TS/JS's own vocabulary over a made-up adjective, never jargon named after the mechanism that sets it.
 - `Guidance` **A container word (`data`, `entries`, `result`) is fine in a small scope; a value that travels further is named for the domain type it holds.**
 - `Guidance` **A method name says only what its owner and return type don't.**

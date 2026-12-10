@@ -13,10 +13,10 @@ export const claudePairingCheck = {
    */
   check(path, docs, report) {
     const claude = posix.join(posix.dirname(path), "CLAUDE.md");
-    const importsIt = (docs[claude] ?? "")
+    const isImported = (docs[claude] ?? "")
       .split("\n")
       .some((line) => line.trim() === "@AGENTS.md");
-    if (!importsIt) {
+    if (!isImported) {
       report(
         1,
         `no sibling CLAUDE.md importing it; add ${claude} containing @AGENTS.md`,

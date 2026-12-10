@@ -36,6 +36,39 @@ const typeParameterNaming = {
   format: null,
   custom: { regex: "^[A-Z]{2}$", match: true },
 };
+// Outside APIs' flag names and the value-kind names, which aren't flags; never a name of our own.
+const outsideBooleanNames = [
+  "hidden",
+  "bold",
+  "italic",
+  "strikethrough",
+  "matchCase",
+  "matchEntireCell",
+  "searchByRegex",
+  "includeFormulas",
+  "allSheets",
+  "requestingUserCanEdit",
+  "treeshake",
+  "boolean",
+  "checkbox",
+];
+// A rule of its own beside naming-convention, so a config replacing that rule's array for some files can't drop it. Object-literal properties are left out.
+const booleanNaming = {
+  selector: [
+    "variable",
+    "parameter",
+    "classProperty",
+    "parameterProperty",
+    "accessor",
+    "typeProperty",
+  ],
+  types: ["boolean"],
+  format: ["camelCase"],
+  leadingUnderscore: "allow",
+  // Not the `prefix` option, which reads `isolate` as `is` + `olate`.
+  custom: { regex: "^(is|has|can|should)[A-Z0-9]", match: true },
+  filter: { regex: `^(${outsideBooleanNames.join("|")})$`, match: false },
+};
 // A package exempts its files mirroring an outside wire shape, which keep that API's spelling.
 const recordPropertyNaming = {
   selector: ["objectLiteralProperty", "typeProperty"],
@@ -143,6 +176,7 @@ export const eslintPreset = [
       unicorn,
       style: {
         rules: {
+          "boolean-prefix": tseslint.plugin.rules["naming-convention"],
           "camel-case-file-name": camelCaseFileName,
           "class-file-name": classFileName,
           "no-barrel-file": noBarrelFile,
@@ -184,6 +218,8 @@ export const eslintPreset = [
       "style/no-cross-package-import": "error",
       "style/no-for-in": "error",
       "style/no-null": "error",
+      // A package turns it off for its files facing an outside wire shape, as it does no-null.
+      "style/boolean-prefix": ["error", booleanNaming],
       // Off until each area's sweep converts its code: that area's config turns it on in a block of its own.
       "style/one-parameter": "off",
       // The three below have no fix, so existing violations wait in the suppressions file.

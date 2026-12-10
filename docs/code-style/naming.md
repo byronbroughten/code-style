@@ -18,7 +18,17 @@ A leading `_` and the `private` keyword say the same thing, so each private memb
 
 ## A boolean is a third-person statement
 
-A boolean states something about its subject, with a prefix from a short list (`is`, `has`, `can`, `should`, `was`, `will`, `needs`, `does`): `isFormula`, `hasIdColumn`, `needsFetch`. A bare adjective (`active`) reads as a value rather than a question, and a fixed prefix list is something lint can check. An object-literal property is exempt, since a config literal's flag is often a directive to whatever reads it (`retainSelection`, `runOnUncheck`). A flag defaults to `false`, so its absence means the ordinary behaviour and it appears only where it's doing something.
+A boolean states something about its subject, starting with one of four prefixes, `is`, `has`, `can` or `should`: `isFormula`, `hasIdColumn`, `shouldRetainSelection`. A bare adjective (`active`) reads as a value rather than a question, and a closed prefix list is something lint can check. The list is closed at four so a name never turns on which of several near-synonyms its author reached for: `needsFetch` is `shouldFetch`. The prefix ends at a capital, so `isolate` doesn't pass as `is` + `olate`.
+
+An object-literal property is exempt, since its key is usually spelled by whatever reads the literal: a Vitest config's `isolate`, a Sheets request's `hidden`. An interface or type property is not: the endpoint options were the bare directives `retainSelection` and `runOnUncheck` until they became `shouldRetainSelection` and `shouldRunOnUncheck`.
+
+An outside wire shape keeps its spelling. A file whose job is mirroring one, such as the files facing the Sheets JSON, is exempt in its package's lint config, as it is from `no-null`; an outside name used in our own files goes on the allow-list beside the rule in the code-style preset instead. The allow-list holds only outside names: a name of our own is renamed rather than exempted, even when stored content uses it, and stored content older than the rename is not migrated.
+
+A destructured binding is checked like any other variable. It takes its property's name, so renaming the property renames the binding, and a reader can't tell a destructured flag from a declared one.
+
+The check is its own rule, `style/boolean-prefix`, rather than an entry in `@typescript-eslint/naming-convention`'s array, since a config that replaces that array for some files, as test files' bare `T` does, would drop the check there.
+
+A flag defaults to `false`, so its absence means the ordinary behaviour and it appears only where it's doing something.
 
 ## A name is idiomatic and reads to a newcomer
 
