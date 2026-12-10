@@ -1,11 +1,15 @@
 import "./typescript6.js";
 
 import eslint from "@eslint/js";
+import { createNodeResolver, importX } from "eslint-plugin-import-x";
 import perfectionist from "eslint-plugin-perfectionist";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
 
+import { camelCaseFileName } from "./eslint/camelCaseFileName.js";
+import { classFileName } from "./eslint/classFileName.js";
+import { noBarrelFile } from "./eslint/noBarrelFile.js";
 import { noChildProcessInTests } from "./eslint/noChildProcessInTests.js";
 import { noCommentRun } from "./eslint/noCommentRun.js";
 import { noCrossPackageImport } from "./eslint/noCrossPackageImport.js";
@@ -37,6 +41,7 @@ export const styleSyntax = [
     message: "Exports are named, so every import spells the name it wants.",
   },
 ];
+const codeExtensions = [".ts", ".mts", ".js", ".mjs"];
 const toolConfigs = [
   "eslint.config.mjs",
   "rollup.config.mjs",
@@ -85,11 +90,15 @@ export const eslintPreset = [
   },
   {
     plugins: {
+      "import-x": importX,
       perfectionist,
       "simple-import-sort": simpleImportSort,
       unicorn,
       style: {
         rules: {
+          "camel-case-file-name": camelCaseFileName,
+          "class-file-name": classFileName,
+          "no-barrel-file": noBarrelFile,
           "no-child-process-in-tests": noChildProcessInTests,
           "no-comment-run": noCommentRun,
           "no-cross-package-import": noCrossPackageImport,
@@ -100,8 +109,20 @@ export const eslintPreset = [
         },
       },
     },
+    settings: {
+      // Imports name their `.ts` suffix, so the plugin's own node resolver finds each file as written; the plugin follows only files with these extensions.
+      "import-x/extensions": codeExtensions,
+      "import-x/resolver-next": [
+        createNodeResolver({ extensions: codeExtensions }),
+      ],
+    },
     rules: {
       "simple-import-sort/imports": "error",
+      // The plugin's one rule turned on; it has no fix, so existing cycles wait in the suppressions file.
+      "import-x/no-cycle": "error",
+      "style/camel-case-file-name": "error",
+      "style/class-file-name": "error",
+      "style/no-barrel-file": "error",
       "style/no-comment-run": "error",
       "style/no-cross-package-import": "error",
       "style/no-for-in": "error",

@@ -53,7 +53,8 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **One class per file, `Error` subclasses included.**
 - `Normative` **Split a class into collaborators when its private helpers fall into groups that share nothing with each other**, never at a method or line count ([why](./code-style/class-shape.md#split-a-class-when-its-helpers-fall-into-groups-that-share-nothing)) (Divergent Change).
 - `Normative` **A split class keeps its public methods as one-line delegations, and its collaborators go in a subfolder named after it.**
-- `Normative` **Collaborators layer without import cycles: each builds the ones below it, and a getter back to the coordinator is the one upward reference** ([why](./code-style/class-shape.md#a-split-class-layers-its-collaborators)).
+- `Normative` **Collaborators layer: each builds the ones below it, and a getter back to the coordinator is the one upward reference** ([why](./code-style/class-shape.md#a-split-class-layers-its-collaborators)).
+- `Lint-backed` **No import cycles**, between collaborators or any other modules.
 - `Guidance` **A collaborator is named `<Subject><Role>`, plus the tier word where the codebase has tiers**: the role is an agent noun, or a plain descriptive noun where no verb fits ([why](./code-style/naming.md#a-collaborator-is-subjectrole)).
 - `Guidance` **A caller walking a long chain like `a.b().c().d()` it shouldn't depend on → hide the walk behind one method on the first object** (Message Chains).
 - `Guidance` **One logical change that forces scattered edits across many files → gather what changes together into one module** (Shotgun Surgery).
@@ -124,9 +125,9 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 ## Files
 
-- `Normative` **No barrel files: no file exists only to re-export others**, apart from a package's declared public entries.
+- `Lint-backed` **No barrel files: no file exists only to re-export others**, apart from a package's declared public entries.
 - `Normative` **A file may re-assemble the pieces in its own same-named subfolder, taking each piece's export whole** ([why](./code-style/file-organization.md#re-assembling-a-subfolder-isnt-a-barrel)).
-- `Normative` **A class file is named for its exported class, in PascalCase.**
+- `Lint-backed` **A class file is named for its exported class, in PascalCase.**
 - `Normative` **A static-bundle file has a short PascalCase name; a fat bundle splits into a same-named subfolder.**
-- `Normative` **A data, config or entry-point file is camelCase.**
+- `Lint-backed` **A data, config or entry-point file is camelCase.**
 - `Normative` **A module whose helper groups share nothing splits into a same-named subfolder of camelCase files, each exporting camelCase bundles written with method shorthand.**
