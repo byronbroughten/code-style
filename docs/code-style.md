@@ -31,7 +31,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 ## Casing
 
 - `Lint-backed` **A constant is camelCase**; an outside API's enum strings are values, not names, and keep its spelling.
-- `Normative` **A property of a record or schema we define is camelCase; one mirroring an outside wire shape keeps that API's spelling.**
+- `Lint-backed` **A property of a record or schema we define is camelCase; one mirroring an outside wire shape keeps that API's spelling**, as a quoted key or in a file its package exempts.
 - `Lint-backed` **A leading `_` marks exactly the private members.**
 - `Normative` **A boolean is a third-person statement with a prefix, `is`, `has`, `can`, `should`, `was`, `will`, `needs` or `does`, and defaults to `false`**; an object-literal property is exempt from the prefix ([why](./code-style/naming.md#a-boolean-is-a-third-person-statement)).
 - `Guidance` **A name is idiomatic TypeScript and reads to someone new to the codebase**: a term from TS/JS's own vocabulary over a made-up adjective, never jargon named after the mechanism that sets it.
@@ -86,12 +86,13 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 - `Lint-backed` **`type` for anything computed from other types; a plain object shape is an `interface`.**
 - `Lint-backed` **Generic parameters are two-letter domain abbreviations**; bare `T`/`K`/`V`/`O` are only for domain-free utilities and tests.
-- `Normative` **A generic parameter carries an `extends` constraint**, outside domain-free utilities and tests.
+- `Lint-backed` **A generic parameter carries an `extends` constraint**, outside domain-free utilities and tests.
 - `Lint-backed` **`undefined` is the one "absent" value; `null` appears only where an outside API's types or JSON carry it.**
 - `Normative` `[integrity]` **Parsed outside data is validated, never cast.**
 - `Guidance` **Narrow a type until the empty case can't arise, rather than a branded-string fallback.**
 - `Lint-backed` **A `switch` over a union is exhaustive, with no `default`** ([why](./code-style/type-modeling.md#a-switch-over-a-union-has-no-default)).
-- `Guidance` **An optional parameter that switches a function to a second job means a second function**; no overload loosens a constraint for one caller.
+- `Guidance` **An optional parameter that switches a function to a second job means a second function.**
+- `Lint-backed` **No overload loosens a constraint for one caller**: a function or method has one signature.
 - `Normative` **Use the named type that already exists over an inline shape**, for a field, a return type or a parameter object.
 - `Guidance` **A primitive or string standing in for a domain concept → give the concept its own small type** (Primitive Obsession).
 - `Guidance` **The same few fields or parameters travelling together → bundle them into one type and pass that** (Data Clumps).

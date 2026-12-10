@@ -9,14 +9,17 @@ import tseslint from "typescript-eslint";
 
 import { camelCaseFileName } from "./eslint/camelCaseFileName.js";
 import { classFileName } from "./eslint/classFileName.js";
+import { genericConstraint } from "./eslint/genericConstraint.js";
 import { noBarrelFile } from "./eslint/noBarrelFile.js";
 import { noChildProcessInTests } from "./eslint/noChildProcessInTests.js";
 import { noCommentRun } from "./eslint/noCommentRun.js";
 import { noCrossPackageImport } from "./eslint/noCrossPackageImport.js";
 import { noForIn } from "./eslint/noForIn.js";
 import { noNull } from "./eslint/noNull.js";
+import { noOverload } from "./eslint/noOverload.js";
 import { privateHelperUsesThis } from "./eslint/privateHelperUsesThis.js";
 import { privateMemberUnderscore } from "./eslint/privateMemberUnderscore.js";
+import { recordPropertyCasingOf } from "./eslint/recordPropertyCasing.js";
 
 export const variableNaming = {
   selector: "variable",
@@ -29,6 +32,12 @@ const typeParameterNaming = {
   selector: "typeParameter",
   format: null,
   custom: { regex: "^[A-Z]{2}$", match: true },
+};
+// A package exempts its files mirroring an outside wire shape, which keep that API's spelling.
+const recordPropertyNaming = {
+  selector: ["objectLiteralProperty", "typeProperty"],
+  format: ["camelCase"],
+  leadingUnderscore: "allow",
 };
 export const styleSyntax = [
   {
@@ -103,9 +112,13 @@ export const eslintPreset = [
           "no-comment-run": noCommentRun,
           "no-cross-package-import": noCrossPackageImport,
           "no-for-in": noForIn,
+          "generic-constraint": genericConstraint,
           "no-null": noNull,
+          "no-overload": noOverload,
           "private-helper-uses-this": privateHelperUsesThis,
           "private-member-underscore": privateMemberUnderscore,
+          "record-property-casing":
+            recordPropertyCasingOf(recordPropertyNaming),
         },
       },
     },
@@ -127,6 +140,10 @@ export const eslintPreset = [
       "style/no-cross-package-import": "error",
       "style/no-for-in": "error",
       "style/no-null": "error",
+      // The three below have no fix, so existing violations wait in the suppressions file.
+      "style/record-property-casing": "error",
+      "style/generic-constraint": "error",
+      "style/no-overload": "error",
       "style/private-helper-uses-this": "error",
       "style/private-member-underscore": "error",
       "no-nested-ternary": "error",
@@ -204,7 +221,10 @@ export const eslintPreset = [
   },
   {
     files: ["**/*.test.{ts,js,mjs}"],
-    rules: { "style/no-child-process-in-tests": "error" },
+    rules: {
+      "style/no-child-process-in-tests": "error",
+      "style/generic-constraint": "off",
+    },
   },
   // Test helpers and plain-JS files are out of the return-type and function-style rules' scope (#153).
   {

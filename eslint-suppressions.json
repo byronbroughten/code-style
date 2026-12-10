@@ -14,6 +14,31 @@
       "count": 1
     }
   },
+  "eslint/noChildProcessInTests.js": {
+    "style/record-property-casing": {
+      "count": 4
+    }
+  },
+  "eslint/noCrossPackageImport.js": {
+    "style/record-property-casing": {
+      "count": 4
+    }
+  },
+  "eslint/noNull.js": {
+    "style/record-property-casing": {
+      "count": 1
+    }
+  },
+  "eslint/privateHelperUsesThis.js": {
+    "style/record-property-casing": {
+      "count": 4
+    }
+  },
+  "eslint/privateMemberUnderscore.js": {
+    "style/record-property-casing": {
+      "count": 7
+    }
+  },
   "typescript6.js": {
     "style/no-null": {
       "count": 1
