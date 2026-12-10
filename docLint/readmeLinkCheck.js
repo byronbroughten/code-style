@@ -13,10 +13,10 @@ export const readmeLinkCheck = {
    * @returns {void}
    */
   check(text, report) {
-    linkReader.linksIn(text).forEach(({ line, target }) => {
+    for (const { line, target } of linkReader.linksIn(text)) {
       if (posix.basename(linkReader.fileOf(target)) === "README.md") {
         report(line, "A README is for humans; link the fact's home instead.");
       }
-    });
+    }
   },
 };

@@ -11,15 +11,15 @@ export const lineCitationCheck = {
    * @returns {void}
    */
   check(text, report) {
-    markdown.proseLines(text).forEach(({ line, content }) => {
-      Array.from(content.matchAll(/[\w./-]+\.md:\d+/g)).forEach(
-        ([citation]) => {
-          report(
-            line,
-            `line-number citation ${citation}; cite a heading anchor, since a line number drifts`,
-          );
-        },
-      );
-    });
+    for (const { line, content } of markdown.proseLines(text)) {
+      for (const [citation] of Array.from(
+        content.matchAll(/[\w./-]+\.md:\d+/g),
+      )) {
+        report(
+          line,
+          `line-number citation ${citation}; cite a heading anchor, since a line number drifts`,
+        );
+      }
+    }
   },
 };
