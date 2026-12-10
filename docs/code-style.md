@@ -113,11 +113,12 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 ## Tests
 
-- `Normative` **A test sits beside what it tests (`Foo.test.ts`).**
+- `Lint-backed` **A test sits beside what it tests: `<Subject>.test.ts` or `<Subject>.<aspect>.test.ts` names a sibling file.**
 - `Normative` **A test file splits by subject when its top-level `describe` blocks share nothing but setup, and the shared setup moves to a sibling fixture module.**
 - `Lint-backed` **A test asserts the outcome a caller can observe, a fake's end state included, not the calls it received**; a call count stands only where the count is itself the contract, behind a disable comment saying so ([why](./code-style/tests.md#outcomes-over-calls)).
 - `Guidance` **A test needing a value on one side of a tunable default pins that setting in its fixture**; only a test of the default itself reads it ([why](./code-style/tests.md#a-test-pins-the-tunable-default-it-depends-on)).
-- `Normative` **Without per-file isolation, a test file leaves each module it mocks or reloads as it found it, gets fresh module state only from a reset the module exposes for tests or `vi.resetModules()` then a dynamic import, and makes a temp directory or other fixture state once per test file, never once per module** ([why](./code-style/tests.md#module-state-in-a-project-without-per-file-isolation)).
+- `Lint-backed` **Without per-file isolation, a test file leaves each module it mocks or reloads as it found it, reloads a module only by `vi.resetModules()` then a dynamic import, and makes a temp directory in a file-level hook, never at the module's top level** ([why](./code-style/tests.md#module-state-in-a-project-without-per-file-isolation)).
+- `Normative` **Without per-file isolation, a test gets fresh module state only from a reset the module exposes for tests or that reload, and makes fixture state other than a temp directory once per test file, never once per module.**
 - `Lint-backed` **A test starts a process only when that process is its subject.**
 - `Guidance` **A fixture costing more than a few milliseconds is built once per file and copied or reset for each test.**
 - `Guidance` **A run of the code under test costing more than a few milliseconds runs once per scenario, and each test asserts on that run's result.**

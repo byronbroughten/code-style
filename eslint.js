@@ -21,6 +21,8 @@ import { privateHelperUsesThis } from "./eslint/privateHelperUsesThis.js";
 import { privateMemberUnderscore } from "./eslint/privateMemberUnderscore.js";
 import { recordPropertyCasingOf } from "./eslint/recordPropertyCasing.js";
 import { syntaxRuleOf } from "./eslint/syntaxRule.js";
+import { testBesideSubject } from "./eslint/testBesideSubject.js";
+import { testModuleIsolation } from "./eslint/testModuleIsolation.js";
 
 export const variableNaming = {
   selector: "variable",
@@ -138,6 +140,9 @@ export const eslintPreset = [
           "private-member-underscore": privateMemberUnderscore,
           "record-property-casing":
             recordPropertyCasingOf(recordPropertyNaming),
+          "test-beside-subject": testBesideSubject,
+          // A config turns this on for its tests when their project runs without per-file isolation.
+          "test-module-isolation": testModuleIsolation,
         },
       },
     },
@@ -242,9 +247,10 @@ export const eslintPreset = [
     files: ["**/*.test.{ts,js,mjs}"],
     rules: {
       "style/no-child-process-in-tests": "error",
-      // These two have no fix, so existing violations wait in the suppressions file.
+      // These three have no fix, so existing violations wait in the suppressions file.
       "style/no-call-assertion": "error",
       "style/no-set-timeout-in-tests": "error",
+      "style/test-beside-subject": "error",
       // The typescript-eslint twin, so a config's own no-restricted-imports for its tests can't replace it.
       "@typescript-eslint/no-restricted-imports": [
         "error",
