@@ -22,8 +22,6 @@ import { privateMemberUnderscore } from "./eslint/privateMemberUnderscore.js";
 import { recordPropertyCasingOf } from "./eslint/recordPropertyCasing.js";
 import { syntaxRuleOf } from "./eslint/syntaxRule.js";
 
-export { syntaxRuleOf };
-
 export const variableNaming = {
   selector: "variable",
   format: ["camelCase", "PascalCase"],
