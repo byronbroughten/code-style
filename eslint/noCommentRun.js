@@ -19,7 +19,7 @@ export const noCommentRun = {
             (comment) =>
               comment.type === "Line" &&
               (comment.range?.[0] ?? 0) >= headerEnd &&
-              isAloneOnItsLine(sourceCode, comment),
+              isAloneOnItsLine({ lines: sourceCode.lines, comment }),
           );
         for (const run of runsOf(standalone)) {
           context.report({ loc: run[0].loc ?? program.loc, messageId: "run" });
@@ -29,14 +29,10 @@ export const noCommentRun = {
   },
 };
 
-/**
- * @param {import("eslint").SourceCode} sourceCode
- * @param {import("estree").Comment} comment
- */
-function isAloneOnItsLine(sourceCode, comment) {
-  const line = comment.loc?.start.line ?? 0;
+/** @param {{ lines: string[], comment: import("estree").Comment }} source */
+function isAloneOnItsLine({ lines, comment }) {
   const column = comment.loc?.start.column ?? 0;
-  return sourceCode.lines[line - 1].slice(0, column).trim() === "";
+  return lines[lineOf(comment) - 1].slice(0, column).trim() === "";
 }
 
 /** @param {import("estree").Comment[]} comments */
