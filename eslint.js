@@ -4,10 +4,13 @@ import eslint from "@eslint/js";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 
+import { noChildProcessInTests } from "./eslint/noChildProcessInTests.js";
 import { noCommentRun } from "./eslint/noCommentRun.js";
 import { noCrossPackageImport } from "./eslint/noCrossPackageImport.js";
+import { noForIn } from "./eslint/noForIn.js";
 import { noNull } from "./eslint/noNull.js";
 import { privateHelperUsesThis } from "./eslint/privateHelperUsesThis.js";
+import { privateMemberUnderscore } from "./eslint/privateMemberUnderscore.js";
 
 export const variableNaming = {
   selector: "variable",
@@ -42,10 +45,13 @@ export const eslintPreset = [
       "simple-import-sort": simpleImportSort,
       style: {
         rules: {
+          "no-child-process-in-tests": noChildProcessInTests,
           "no-comment-run": noCommentRun,
           "no-cross-package-import": noCrossPackageImport,
+          "no-for-in": noForIn,
           "no-null": noNull,
           "private-helper-uses-this": privateHelperUsesThis,
+          "private-member-underscore": privateMemberUnderscore,
         },
       },
     },
@@ -53,8 +59,13 @@ export const eslintPreset = [
       "simple-import-sort/imports": "error",
       "style/no-comment-run": "error",
       "style/no-cross-package-import": "error",
+      "style/no-for-in": "error",
       "style/no-null": "error",
       "style/private-helper-uses-this": "error",
+      "style/private-member-underscore": "error",
+      "no-nested-ternary": "error",
+      // `no-empty`, from the recommended set, refuses an empty catch; this refuses a rethrow that drops the caught error.
+      "preserve-caught-error": "error",
       "@typescript-eslint/consistent-type-imports": [
         "error",
         { fixStyle: "inline-type-imports" },
@@ -103,6 +114,10 @@ export const eslintPreset = [
         ),
       ],
     },
+  },
+  {
+    files: ["**/*.test.{ts,js,mjs}"],
+    rules: { "style/no-child-process-in-tests": "error" },
   },
   // Test helpers and plain-JS files are out of the return-type and function-style rules' scope (#153).
   {

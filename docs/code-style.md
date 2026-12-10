@@ -32,7 +32,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 - `Lint-backed` **A constant is camelCase**; an outside API's enum strings are values, not names, and keep its spelling.
 - `Normative` **A property of a record or schema we define is camelCase; one mirroring an outside wire shape keeps that API's spelling.**
-- `Normative` **A leading `_` marks exactly the private members.**
+- `Lint-backed` **A leading `_` marks exactly the private members.**
 - `Normative` **A boolean is a third-person statement with a prefix, `is`, `has`, `can`, `should`, `was`, `will`, `needs` or `does`, and defaults to `false`**; an object-literal property is exempt from the prefix ([why](./code-style/naming.md#a-boolean-is-a-third-person-statement)).
 - `Guidance` **A name is idiomatic TypeScript and reads to someone new to the codebase**: a term from TS/JS's own vocabulary over a made-up adjective, never jargon named after the mechanism that sets it.
 - `Guidance` **A container word (`data`, `entries`, `result`) is fine in a small scope; a value that travels further is named for the domain type it holds.**
@@ -72,7 +72,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 - `Normative` **Throw by default: a plain `throw new Error("specific message")`, and an `Error` subclass only where callers catch the category by type.**
 - `Normative` **A guard throws rather than nests; an exhaustiveness check ends in a trailing `else { throw new Error(...) }`.**
-- `Normative` **`try`/`catch` sits only at a boundary, to handle a specific expected failure or to add context and rethrow with `cause`; a caught error is never swallowed** ([why](./code-style/error-handling.md#catch-only-at-a-boundary)).
+- `Lint-backed` **`try`/`catch` sits only at a boundary, to handle a specific expected failure or to add context and rethrow with `cause`; a caught error is never swallowed** ([why](./code-style/error-handling.md#catch-only-at-a-boundary)).
 - `Normative` `[integrity]` **Skip-and-log only where one bad item mustn't block the rest, or for best-effort side work; the skip lands in the run's report and leaves no data wrong** ([why](./code-style/error-handling.md#throw-instead-of-skip-and-log)).
 - `Normative` **`Val.assert(value, "label")` for a typed value that may be missing, and `Val.validate` or `Val.is` for untyped outside data**, from `@byronbroughten/utils`.
 - `Lint-backed` **No non-null assertion `!`** ([why](./code-style/error-handling.md#valassert-over-)).
@@ -94,11 +94,11 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Normative` **A function takes nothing, one positional value, or one object; two or more parameters go in one object, its type inline or named, and once named it stays named**; the exemptions are in [ADR 0002](./adr/0002-a-function-takes-at-most-one-parameter-and-two-or-more-go-in-one-object.md).
 - `Normative` **No `forEach`** ([why](./code-style/idioms.md#forof-over-foreach)).
 - `Normative` **`map` only for a pure transform; a loop with side effects is `for…of`.**
-- `Normative` **`for…in` only in the structural utilities, `@byronbroughten/utils`.**
+- `Lint-backed` **`for…in` only in the structural utilities, `@byronbroughten/utils`.**
 - `Guidance` **A mutator returns `this` for chaining.**
 - `Normative` **A helper returns what it produces; no output parameters.**
 - `Lint-backed` **Standalone units are `function` declarations**; an arrow function is only an inline callback.
-- `Normative` **No nested ternaries**; every other ternary is allowed.
+- `Lint-backed` **No nested ternaries**; every other ternary is allowed.
 - `Guidance` **State is a named variable and an explicit `if`, not a wrapper object or a compact operator; `??=` fills in a default, never tracks "computed yet?"** ([why](./code-style/idioms.md#state-is-a-named-flag-not-a-trick)).
 - `Normative` `[integrity]` **`&&` or `||` yields a value only when every falsy value its left side can hold means absent**; where a `0`, `""` or `false` is real data, use `??`, `?.` or an explicit check.
 
@@ -109,7 +109,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Normative` **A test asserts the outcome a caller can observe, a fake's end state included, not the calls it received**; a call count stands only where the count is itself the contract ([why](./code-style/tests.md#outcomes-over-calls)).
 - `Guidance` **A test needing a value on one side of a tunable default pins that setting in its fixture**; only a test of the default itself reads it ([why](./code-style/tests.md#a-test-pins-the-tunable-default-it-depends-on)).
 - `Normative` **Without per-file isolation, a test file leaves each module it mocks or reloads as it found it, gets fresh module state only from a reset the module exposes for tests or `vi.resetModules()` then a dynamic import, and makes a temp directory or other fixture state once per test file, never once per module** ([why](./code-style/tests.md#module-state-in-a-project-without-per-file-isolation)).
-- `Normative` **A test starts a process only when that process is its subject.**
+- `Lint-backed` **A test starts a process only when that process is its subject.**
 - `Guidance` **A fixture costing more than a few milliseconds is built once per file and copied or reset for each test.**
 - `Guidance` **A run of the code under test costing more than a few milliseconds runs once per scenario, and each test asserts on that run's result.**
 - `Normative` **A test never really waits: time goes through an injected clock or fake timers.**
