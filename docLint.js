@@ -1,5 +1,5 @@
 // @ts-check
-// Checks a repo's agent-facing docs' links, size limits, ADR statuses, observation lines and skill index; a doc map in, violations out. lintDocs.js runs it on the repo it is invoked in.
+// Checks a repo's agent-facing docs' links, size limits, ADR statuses, observation lines, rule tiers and skill index; a doc map in, violations out. lintDocs.js runs it on the repo it is invoked in.
 import { posix } from "node:path";
 
 import { adrStatusCheck } from "./docLint/adrStatusCheck.js";
@@ -10,6 +10,7 @@ import { linkCheck } from "./docLint/linkCheck.js";
 import { observationCheck } from "./docLint/observationCheck.js";
 import { readmeLinkCheck } from "./docLint/readmeLinkCheck.js";
 import { roots } from "./docLint/roots.js";
+import { ruleTierCheck } from "./docLint/ruleTierCheck.js";
 import { skillIndexCheck } from "./docLint/skillIndexCheck.js";
 
 const linkedFileNames = {
@@ -80,6 +81,7 @@ export function checkDocs({ docs, paths = [], published = [] }) {
     if (isDocsFolderFile(path)) leadCheck.check(text, report);
     if (adrStatusCheck.isAdr(path)) adrStatusCheck.check(text, report);
     if (observationIndexes.has(path)) observationCheck.check(text, report);
+    if (ruleTierCheck.isTiered(text)) ruleTierCheck.check(text, report);
     if (posix.basename(path) === "AGENTS.md" && path !== "AGENTS.md") {
       claudePairingCheck.check(path, docs, report);
     }

@@ -352,6 +352,125 @@ describe("checkDocs", () => {
     });
   });
 
+  describe("rule tiers", () => {
+    const rules = "docs/code-style.md";
+    const tierKey = [
+      "## Rule tiers",
+      "",
+      "Each rule opens with its tier: `` - `Normative` **Rule.** ``.",
+      "",
+      "| Mark | Meaning |",
+      "| --- | --- |",
+      "| `Normative` | A reviewer fixes it. |",
+      "| `[integrity]` | The one tag. |",
+      "",
+      "## Reasoning files",
+      "",
+      "| When | File |",
+      "| --- | --- |",
+      "| Naming | [naming](./code-style/naming.md) |",
+    ].join("\n");
+    function tiered(...ruleLines: string[]): string {
+      return `# Style\n\nThe lead.\n\n${tierKey}\n\n## Rules\n\nA prose paragraph.\n\n${ruleLines.join("\n")}\n`;
+    }
+    // A reasoning file holds no rule lines, so its bullets go unchecked.
+    const reasoning = {
+      "docs/code-style/naming.md": "# Naming\n\n- An example, untiered.\n",
+    };
+    function failureAt(rule: string): { line: number; message: string }[] {
+      const docs = { ...reasoning, [rules]: tiered(rule) };
+      return check(docs).map(({ line, message }) => ({
+        line,
+        message,
+      }));
+    }
+    const ruleLine = 24;
+
+    it("passes tiered rule lines, with or without the integrity tag, and the lines that aren't rules", () => {
+      expect(
+        check({
+          ...reasoning,
+          [rules]: tiered(
+            "- `Normative` **A rule.**",
+            "- `Lint-backed` `[integrity]` **A rule**; its exception.",
+            "- `Guidance` **A rule.**",
+            "  - a nested bullet with no tier",
+          ),
+        }),
+      ).toEqual([]);
+    });
+
+    it("fails a rule line with no tier, naming its line", () => {
+      expect(failureAt("- **A rule.**")).toEqual([
+        {
+          line: ruleLine,
+          message:
+            'rule line has no Rule tier; open it with "Lint-backed", "Normative" or "Guidance" in backticks',
+        },
+      ]);
+    });
+
+    it("fails a rule line with the integrity tag but no tier", () => {
+      expect(failureAt("- `[integrity]` **A rule.**")).toEqual([
+        {
+          line: ruleLine,
+          message:
+            'rule line has no Rule tier; open it with "Lint-backed", "Normative" or "Guidance" in backticks',
+        },
+      ]);
+    });
+
+    it("fails a rule line with two tiers", () => {
+      expect(failureAt("- `Normative` `Guidance` **A rule.**")).toEqual([
+        {
+          line: ruleLine,
+          message:
+            'rule line has 2 Rule tiers, "Normative" and "Guidance"; keep one',
+        },
+      ]);
+    });
+
+    it("fails an unknown tier", () => {
+      expect(failureAt("- `Advisory` **A rule.**")).toEqual([
+        {
+          line: ruleLine,
+          message:
+            'rule line\'s "Advisory" isn\'t a Rule tier; use "Lint-backed", "Normative" or "Guidance"',
+        },
+      ]);
+    });
+
+    it("fails a tag other than integrity", () => {
+      expect(failureAt("- `Normative` `[security]` **A rule.**")).toEqual([
+        {
+          line: ruleLine,
+          message:
+            'rule line\'s "[security]" isn\'t a tag; "[integrity]" is the only tag',
+        },
+      ]);
+    });
+
+    it("checks a table-form file's rows, past its header", () => {
+      expect(
+        failureAt(
+          "| Rule | Why |\n| --- | --- |\n| `Normative` **A rule.** | x |\n| **A rule.** | x |",
+        ),
+      ).toEqual([
+        {
+          line: ruleLine + 3,
+          message:
+            'rule line has no Rule tier; open it with "Lint-backed", "Normative" or "Guidance" in backticks',
+        },
+      ]);
+    });
+
+    it("leaves a doc with no Rule tiers heading unchecked", () => {
+      expect(
+        check({ "docs/a.md": "# A\n\n## Rules\n\n- **A rule.**\n" }),
+      ).toEqual([]);
+    });
+  });
+
   describe("line-number citations", () => {
     it("fails a .md:<n> citation in any markdown file, naming its line", () => {
       const violations = check({
