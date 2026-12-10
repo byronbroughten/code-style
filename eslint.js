@@ -130,6 +130,8 @@ export const eslintPreset = [
           requireDefaultForNonUnion: false,
         },
       ],
+      // `??` where `||` would swap a real `0`, `""` or `false` for a default.
+      "@typescript-eslint/prefer-nullish-coalescing": "error",
       "@typescript-eslint/consistent-type-imports": [
         "error",
         { fixStyle: "inline-type-imports" },
