@@ -71,7 +71,7 @@ export const roots = {
     const found = new Set();
     for (const path of known) {
       const root = roots.docRoot(path);
-      if (root) found.add(root);
+      if (root !== "") found.add(root);
     }
     return found;
   },
