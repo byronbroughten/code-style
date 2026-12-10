@@ -1,6 +1,10 @@
-# Functional vs. imperative idioms: examples
+# Idioms: reasoning and examples
 
-Disclosed from [`docs/code-style.md`](../code-style.md), "Functional vs. imperative idioms". The rules are there, one line each; this file holds the examples and the why.
+Disclosed from [`docs/code-style.md`](../code-style.md), "Idioms". The rules are there, one line each; this file holds the examples and the why.
+
+## One positional value or one object
+
+A rule that switched to an object at three parameters, or two of one type, flipped its verdict as a function grew, so the next added parameter restructured every caller and the switch point needed a reviewer's judgment. Nothing, one value or one object needs no judgment and lint can check it; [ADR 0002](../adr/0002-a-function-takes-at-most-one-parameter-and-two-or-more-go-in-one-object.md) has the options weighed and the exemptions. A two-parameter function passed by name is wrapped at the call site, as `.sort((a, b) => compareRows({ a, b }))`.
 
 ## `for…of` over `forEach`
 
@@ -9,21 +13,13 @@ Disclosed from [`docs/code-style.md`](../code-style.md), "Functional vs. imperat
 - **It keeps narrowing.** TypeScript keeps a narrowed variable narrowed in a loop body, but can lose the narrowing inside a callback.
 - **One form covers every loop.** An early exit (`break`, `continue`, `return`) and destructured `Map` entries no longer need their own exceptions.
 
-## `reduce` builds a new object
-
-`reduce` builds a new object or record in place of a manual loop with a declared accumulator. The seed is a fresh `{}`, `new Map()` or `[]`, and each step mutates it and returns it: `(acc, item) => { acc[key] = ...; return acc; }`. Spreading it, `({ ...acc, ... })`, copies the whole accumulator on every item, which makes the build O(n²).
-
 ## Mutators return `this`
 
 A mutator method returns `this` so calls chain: `fetchAndUpdateAll(): this { ...; return this; }`.
 
-## A combined option is built from its parts
+## No nested ternaries
 
-`prepFetch`'s `"all"` case calls itself for `"headers"`, `"actions"` and `"data"` rather than repeating their bodies.
-
-## `if`/`else` over a ternary
-
-A ternary stays only for a single trivial value pick with no side effects. One inside `${}` must also fit on one line; otherwise it becomes a named local, so the template reads as text with names in it.
+A single ternary reads as one value pick; a nested one makes the reader track which branch each `:` closes. A ternary inside `${}` reads best on one line; otherwise it becomes a named local, so the template reads as text with names in it.
 
 ## State is a named flag, not a trick
 

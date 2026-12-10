@@ -1,12 +1,10 @@
 # Test code style
 
-Disclosed from [`docs/code-style.md`](../code-style.md).
-
-All of docs/code-style.md applies to test code as-is.
+Disclosed from [`docs/code-style.md`](../code-style.md), "Tests". All of docs/code-style.md applies to test code as-is.
 
 ## Outcomes over calls
 
-The settled rule in `docs/code-style.md` asks a test to assert what a caller can observe: a return value, the state a fake is left in, a message shown. A test that asserts which calls were made, how many, or with what arguments is coupled to the route the code takes, so it breaks when an internal refactor keeps the behaviour and passes when the calls are right but the outcome is wrong. A call count is the contract only when the count is what a caller pays for, such as round trips to a rate-limited API, and such a test says so in its name ("costs one read").
+A test asserts what a caller can observe: a return value, the state a fake is left in, a message shown. A test that asserts which calls were made, how many, or with what arguments is coupled to the route the code takes, so it breaks when an internal refactor keeps the behaviour and passes when the calls are right but the outcome is wrong. A call count is the contract only when the count is what a caller pays for, such as round trips to a rate-limited API, and such a test says so in its name ("costs one read").
 
 ## A test pins the tunable default it depends on
 
@@ -20,12 +18,17 @@ A project set to `isolate: false` lets the test files that land in one worker sh
 | --- | --- | --- |
 | The framework's `framework`, `valueKinds` and `scripts` | off | Each setup file empties the config registers before installing its own ([the framework's testing doc](https://github.com/byronbroughten/sheets-framework/blob/master/docs/testing.md#three-test-programs-three-config-sets)). |
 | `utils` | off | Its config's `restoreMocks` and `unstubGlobals`. |
-| The workspace root's `root`: its hooks, skills and scripts | off | The root config's `restoreMocks` and `unstubGlobals`. A file that automocks a module with `vi.mock` resets those mocks in `afterEach` as well as `beforeEach`, so its last test's implementations don't reach the next file. A file that reloads a module behind `vi.doMock` calls `vi.resetModules()` after `vi.doUnmock`, so a later file doesn't import the copy bound to the fake. |
-| The workspace root's `runner` | off | The root config's `restoreMocks` and `unstubGlobals`. A file that mocks `node:fs` resets modules before its imports with `vi.hoisted(() => vi.resetModules())`, since an earlier file may have loaded them over the real one, and again in `afterAll`, so a later file doesn't import the copy bound to the mock. A shared fixture registers its hooks from a `use…()` function each file calls, never at its top level, which would reach only the first file to load it. |
 | `code-style` | on | Each file loads its own module graph; its config's comment gives why it stays on. |
-| The workspace root's `real-estate` | on | Not a candidate. |
 
 **A test that needs fresh module state gets it one way: a reset the module exposes for tests, as the framework's `resetInstalledConfigs`, or `vi.resetModules()` followed by a dynamic `import()`.** In a file with a `vi.mock`, Vitest hoists the mock and turns the static imports into dynamic ones after it, so `vi.hoisted(() => vi.resetModules())` is that same route. A test-only reset is called from a setup file or a test hook, never from production code.
+
+Leaving a module as the file found it takes a different step for each kind of mock:
+
+- A file that automocks a module with `vi.mock` resets those mocks in `afterEach` as well as `beforeEach`, so its last test's implementations don't reach the next file.
+- A file that reloads a module behind `vi.doMock` calls `vi.resetModules()` after `vi.doUnmock`, so a later file doesn't import the copy bound to the fake.
+- A file that mocks a built-in such as `node:fs` resets modules before its imports with `vi.hoisted(() => vi.resetModules())`, since an earlier file may have loaded them over the real one, and again in `afterAll`.
+- A shared fixture registers its hooks from a `use…()` function each file calls, never at its top level, which would reach only the first file to load it.
+- A fixture holding a temp directory or other state makes one per test file, never one per module, since the test files sharing a worker share its modules.
 
 ## Test speed
 

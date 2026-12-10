@@ -2,8 +2,6 @@
 
 A function takes nothing, one positional value, or one object; its object type may be inline, and once named it stays named. We chose this over one object for every function, because a lone parameter gains nothing from braces, matches every library's idiom, and keeps type guards and point-free callbacks working; and over a rule that switched to an object at three parameters or two of one type, because that switch needed a reviewer's judgment and halted runs, while this one is checked by lint and the conversion is one command.
 
-Source: byronbroughten/byro-repo#1652
-
 ## Considered Options
 
 - **One object for every function with a parameter**: rejected, since `rows({ table })` reads no better than `rows(table)`, agents default to the positional idiom, and type predicates can't name a field of a destructured object.

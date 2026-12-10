@@ -1,26 +1,27 @@
 # Type modeling: reasoning and examples
 
-Disclosed from [`docs/code-style.md`](../code-style.md), "Type modeling". The rules are there, one line each; this file holds the why.
+Disclosed from [`docs/code-style.md`](../code-style.md), "Types". The rules are there, one line each; this file holds the why.
 
 ## `interface` or `type`
 
 Unions, `keyof`, mapped types and utility types are `type`s. A plain object shape is an `interface`, which lint enforces, so props and state bags can chain through `extends`.
 
-## Two-letter generic params
+## Two-letter generic params with a constraint
 
-Each abbreviation is usually constrained with `extends <DomainType>`. Bare `T`/`K`/`V`/`O` belong to domain-free utilities.
-
-Two letters, not one, even where one would be unambiguous: a lone `F` or `I` reads as a bare letter rather than an abbreviation.
+Two letters, not one, even where one would be unambiguous: a lone `F` or `I` reads as a bare letter rather than an abbreviation. The `extends <DomainType>` constraint says what the parameter ranges over, so a reader needn't infer it from the uses. Bare `T`/`K`/`V`/`O` belong to domain-free utilities, which range over anything.
 
 ## Specificity over branded fallbacks
 
 A fallback value that explains the empty case still lets the case arise, and every reader of the value has to handle it; a type narrowed until the case can't arise makes the compiler rule it out. A branded fallback string also stops working, without any error, in constraint position: the intersection that satisfies the parent's constraint collapses it back to `never`.
 
-## Lookup tables are keyed by the producer's union
+## A `switch` over a union has no `default`
 
-A formatter once dispatched on a `switch` over the keys of an external `Request` type, whose every member is optional, ending in a `default` that printed raw JSON. The builders returned that same wide type, so nothing tied the kinds they produced to the cases the switch handled: a new kind compiled and silently rendered as JSON. The fix names the kinds on the producer side (a `RequestVerb` union next to the builders), types the builders to return only the modeled request, and annotates the formatter table with a mapped type over that union, so a missing or mistyped formatter fails `tsc`. The `default` survives only for requests the project doesn't build. Let the type, not the reader, carry the list of keys. The general hazard: a `default` over an optional-keyed type like `Request` compiles with any case missing.
+A formatter once dispatched on a `switch` over the keys of an external `Request` type, whose every member is optional, ending in a `default` that printed raw JSON. Nothing tied the kinds the builders produced to the cases the switch handled: a new kind compiled and silently rendered as JSON. With the kinds named as a union on the producer side and no `default`, an exhaustive switch, or a lookup table typed as a mapped type over the union, makes a missing case fail `tsc`. Let the type, not the reader, carry the list of cases.
+
+## Parsed outside data is validated
+
+A cast tells the compiler what parsed JSON or a cell value holds without checking it, so a wrong shape travels on and fails far from its source, or doesn't fail and gets written back. Validating it where it enters turns the same mistake into an error at the boundary.
 
 ## Use the named type that already exists
 
-A field, return type or param bag that matches a named type uses it: `TableIdentity`, not `{ tableId: string; name: string }`.
-
+A field, return type or parameter object that matches a named type uses it: `TableIdentity`, not `{ tableId: string; name: string }`.
