@@ -22,7 +22,10 @@ export const noCommentRun = {
               isAloneOnItsLine({ lines: sourceCode.lines, comment }),
           );
         for (const run of runsOf(standalone)) {
-          context.report({ loc: run[0].loc ?? program.loc, messageId: "run" });
+          context.report({
+            loc: run[0]?.loc ?? program.loc,
+            messageId: "run",
+          });
         }
       },
     };
@@ -32,7 +35,7 @@ export const noCommentRun = {
 /** @param {{ lines: string[], comment: import("estree").Comment }} source */
 function isAloneOnItsLine({ lines, comment }) {
   const column = comment.loc?.start.column ?? 0;
-  return lines[lineOf(comment) - 1].slice(0, column).trim() === "";
+  return (lines[lineOf(comment) - 1] ?? "").slice(0, column).trim() === "";
 }
 
 /** @param {import("estree").Comment[]} comments */

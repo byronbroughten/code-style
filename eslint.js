@@ -37,6 +37,17 @@ export const styleSyntax = [
     message: "Exports are named, so every import spells the name it wants.",
   },
 ];
+const toolConfigs = [
+  "eslint.config.mjs",
+  "rollup.config.mjs",
+  "vitest.config.ts",
+  "vitest.config.test.ts",
+];
+// Tool configs sit outside every tsconfig; a pattern is relative to where ESLint runs, so `*/*/` reaches a workspace package's when a root lints it.
+const defaultProjectFiles = [
+  ...toolConfigs,
+  ...toolConfigs.map((file) => `*/*/${file}`),
+];
 // A member takes the group of the most specific name it matches, so a `private` or `#` method or accessor is a helper and every other method, static or protected, is public; a property holding a function is a field.
 const memberOrder = {
   type: "unsorted",
@@ -65,6 +76,17 @@ export const eslintPreset = [
   { ignores: ["**/dist/**", "**/coverage/**"] },
   eslint.configs.recommended,
   tseslint.configs.recommended,
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: defaultProjectFiles,
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING:
+            defaultProjectFiles.length,
+        },
+      },
+    },
+  },
   {
     plugins: {
       perfectionist,
@@ -103,6 +125,15 @@ export const eslintPreset = [
       "perfectionist/sort-classes": ["error", memberOrder],
       // `no-empty`, from the recommended set, refuses an empty catch; this refuses a rethrow that drops the caught error.
       "preserve-caught-error": "error",
+      // A switch over a union lists every member and has no `default`, so a new member fails lint at each switch.
+      "@typescript-eslint/switch-exhaustiveness-check": [
+        "error",
+        {
+          allowDefaultCaseForExhaustiveSwitch: false,
+          considerDefaultExhaustiveForUnions: false,
+          requireDefaultForNonUnion: false,
+        },
+      ],
       "@typescript-eslint/consistent-type-imports": [
         "error",
         { fixStyle: "inline-type-imports" },

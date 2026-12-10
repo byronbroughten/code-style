@@ -89,7 +89,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **`undefined` is the one "absent" value; `null` appears only where an outside API's types or JSON carry it.**
 - `Normative` `[integrity]` **Parsed outside data is validated, never cast.**
 - `Guidance` **Narrow a type until the empty case can't arise, rather than a branded-string fallback.**
-- `Normative` **A `switch` over a union is exhaustive, with no `default`** ([why](./code-style/type-modeling.md#a-switch-over-a-union-has-no-default)).
+- `Lint-backed` **A `switch` over a union is exhaustive, with no `default`** ([why](./code-style/type-modeling.md#a-switch-over-a-union-has-no-default)).
 - `Guidance` **An optional parameter that switches a function to a second job means a second function**; no overload loosens a constraint for one caller.
 - `Normative` **Use the named type that already exists over an inline shape**, for a field, a return type or a parameter object.
 - `Guidance` **A primitive or string standing in for a domain concept → give the concept its own small type** (Primitive Obsession).
