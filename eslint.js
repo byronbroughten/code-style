@@ -40,6 +40,9 @@ export const styleSyntax = [
 // A member takes the group of the most specific name it matches, so a `private` or `#` method or accessor is a helper and every other method, static or protected, is public; a property holding a function is a field.
 const memberOrder = {
   type: "unsorted",
+  // A moved member leaves the blank lines where they were, so the fix sets one at each group's edge.
+  newlinesBetween: 1,
+  newlinesInside: "ignore",
   customGroups: [
     {
       groupName: "static-init",
