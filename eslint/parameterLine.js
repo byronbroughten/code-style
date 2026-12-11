@@ -1,9 +1,12 @@
 // ADR 0002's line and its exemptions over TypeScript's own nodes and a checker, so a check outside ESLint, run over a TypeScript 6 program, shares it.
-/** @import { Declaration, ParameterDeclaration, Program, SignatureDeclaration, Type, TypeChecker, TypeElement } from "typescript-6" */
+/** @import { Declaration, Node, ParameterDeclaration, Program, SignatureDeclaration, Type, TypeChecker, TypeElement } from "typescript-6" */
 import { ts } from "./typescriptApi.js";
 
 const equalName = /Equals?$/;
 const orEqualName = /OrEquals?$/;
+const disableNextLine =
+  /eslint-disable-next-line\b.*\bstyle\/parameter-shape\b/;
+const disableLine = /eslint-disable-line\b.*\bstyle\/parameter-shape\b/;
 
 /**
  * A parameter as the line counts it: a positional parameter, or a field of a destructured object once unwrapped.
@@ -94,6 +97,73 @@ export function isBelowLineUnwrapped({ signature, index, fields, checker }) {
 }
 
 /**
+ * The fields a destructured parameter typed by a plain, non-generic named type would unwrap to; `undefined` for any other parameter.
+ * @param {ParameterDeclaration} parameter
+ * @param {TypeChecker} checker
+ * @returns {ParameterSlot[] | undefined}
+ */
+export function namedTypeSlots(parameter, checker) {
+  const typeNode = parameter.type;
+  if (!ts.isObjectBindingPattern(parameter.name)) return undefined;
+  if (typeNode === undefined || !ts.isTypeReferenceNode(typeNode)) {
+    return undefined;
+  }
+  if (typeNode.typeArguments !== undefined) return undefined;
+  const symbol = checker.getSymbolAtLocation(typeNode.typeName);
+  if (symbol === undefined) return undefined;
+  const target =
+    (symbol.flags & ts.SymbolFlags.Alias) === 0
+      ? symbol
+      : checker.getAliasedSymbol(symbol);
+  const [declaration, ...others] = target.declarations ?? [];
+  if (declaration === undefined || others.length > 0) return undefined;
+  const members = plainMembersOf(declaration);
+  return members === undefined
+    ? undefined
+    : fieldSlots({ members, parameter, checker });
+}
+
+/**
+ * A plain bag of fields' members: an interface that is neither generic nor extends another, or an alias of a non-generic object literal type.
+ * @param {Declaration} declaration
+ * @returns {readonly TypeElement[] | undefined}
+ */
+export function plainMembersOf(declaration) {
+  if (ts.isInterfaceDeclaration(declaration)) {
+    if (declaration.typeParameters ?? declaration.heritageClauses) {
+      return undefined;
+    }
+    return declaration.members;
+  }
+  if (
+    ts.isTypeAliasDeclaration(declaration) &&
+    declaration.typeParameters === undefined &&
+    ts.isTypeLiteralNode(declaration.type)
+  ) {
+    return declaration.type.members;
+  }
+  return undefined;
+}
+
+/**
+ * The node the parameter rule's disable comment sits on, the function's line or its parameter's, as `eslint-disable-next-line` above it or `eslint-disable-line` on it; `undefined` when neither carries one.
+ * @param {SignatureDeclaration} signature
+ * @param {ParameterDeclaration} parameter
+ * @returns {SignatureDeclaration | ParameterDeclaration | undefined}
+ */
+export function disabledNodeOf(signature, parameter) {
+  const file = signature.getSourceFile();
+  const lines = file.text.split("\n");
+  return [signature, parameter].find((node) => {
+    const { line } = file.getLineAndCharacterOfPosition(node.getStart(file));
+    return (
+      disableNextLine.test(lines[line - 1] ?? "") ||
+      disableLine.test(lines[line] ?? "")
+    );
+  });
+}
+
+/**
  * The exemptions both directions share: a callback written as a call argument, a boolean-returning `…Equal` or `…Equals` function, and a function typed by a receiving type the repo owns.
  * @param {SignatureDeclaration} signature
  * @param {Program} program
@@ -112,10 +182,16 @@ export function isExemptSignature(signature, program) {
  * @returns {boolean}
  */
 function isCallArgument(signature) {
-  const { parent } = signature;
+  // ESLint's tree drops parentheses and TypeScript's keeps them, so `f((x) => x)` wrapped once more is still an argument.
+  /** @type {Node} */
+  let argument = signature;
+  while (ts.isParenthesizedExpression(argument.parent)) {
+    argument = argument.parent;
+  }
+  const { parent } = argument;
   return (
     (ts.isCallExpression(parent) || ts.isNewExpression(parent)) &&
-    (parent.arguments ?? []).some((argument) => argument === signature)
+    (parent.arguments ?? []).some((each) => each === argument)
   );
 }
 

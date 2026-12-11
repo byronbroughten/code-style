@@ -1,5 +1,6 @@
 // Types the ./parameterLine export, eslint/parameterLine.js, for a TypeScript importer that loads no JavaScript from node_modules.
 import type {
+  Declaration,
   ParameterDeclaration,
   Program,
   SignatureDeclaration,
@@ -41,6 +42,20 @@ export declare function isBelowLineUnwrapped(unwrapping: {
   fields: ParameterSlot[];
   checker: TypeChecker;
 }): boolean;
+
+export declare function namedTypeSlots(
+  parameter: ParameterDeclaration,
+  checker: TypeChecker,
+): ParameterSlot[] | undefined;
+
+export declare function plainMembersOf(
+  declaration: Declaration,
+): readonly TypeElement[] | undefined;
+
+export declare function disabledNodeOf(
+  signature: SignatureDeclaration,
+  parameter: ParameterDeclaration,
+): SignatureDeclaration | ParameterDeclaration | undefined;
 
 export declare function isExemptSignature(
   signature: SignatureDeclaration,
