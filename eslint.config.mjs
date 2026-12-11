@@ -10,6 +10,7 @@ export default defineConfig(
     files: ["{docLint,lintDocs}.js", "docLint/*.js"],
     rules: { "no-undef": "off" },
   },
+  { rules: { "style/one-parameter": "error" } },
   // Test helpers keep bare T, K and V.
   {
     files: ["**/*.test.ts"],
