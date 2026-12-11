@@ -21,7 +21,11 @@
       "types": "./toolConfigs.d.ts",
       "default": "./toolConfigs.js"
     },
-    "./typescript6": "./typescript6.js"
+    "./typescript6": "./typescript6.js",
+    "./parameterLine": {
+      "types": "./parameterLine.d.ts",
+      "default": "./eslint/parameterLine.js"
+    }
   },
   "bin": {
     "lint-docs": "lintDocs.js"
@@ -31,6 +35,7 @@
     "eslint",
     "toolConfigs.js",
     "toolConfigs.d.ts",
+    "parameterLine.d.ts",
     "typescript6.js",
     "tsconfig.base.json",
     "docLint.js",
