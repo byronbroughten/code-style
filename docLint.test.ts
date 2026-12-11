@@ -10,33 +10,20 @@ const baseDocs = {
   "AGENTS.md": "# Root\n",
   "CLAUDE.md": "@AGENTS.md\n",
 };
-function check({
-  docs,
-  paths = [],
-  published,
-}: {
+interface CheckInput {
   docs: Docs;
   paths?: string[];
   published?: string | string[];
-}): Violation[] {
+}
+function check({ docs, paths = [], published }: CheckInput): Violation[] {
   return checkDocs({
     docs: { ...baseDocs, ...docs },
     paths,
     published: typeof published === "string" ? [published] : published,
   });
 }
-function messages({
-  docs,
-  paths,
-  published,
-}: {
-  docs: Docs;
-  paths?: string[];
-  published?: string | string[];
-}): string[] {
-  return check({ docs, paths, published }).map(
-    (each) => `${each.path}: ${each.message}`,
-  );
+function messages(input: CheckInput): string[] {
+  return check(input).map((each) => `${each.path}: ${each.message}`);
 }
 
 describe("checkDocs", () => {
