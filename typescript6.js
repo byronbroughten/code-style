@@ -4,6 +4,7 @@ import { registerHooks } from "node:module";
 const typescriptSpecifier = /^typescript(\/.*)?$/;
 
 registerHooks({
+  // eslint-disable-next-line style/parameter-shape -- Node's registerHooks fixes the resolve hook's signature.
   resolve(specifier, context, nextResolve) {
     const match = typescriptSpecifier.exec(specifier);
     if (match === null) return nextResolve(specifier, context);
