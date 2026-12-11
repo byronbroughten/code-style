@@ -1,5 +1,5 @@
 // ADR 0002's line in both directions: positional parameters that cross it go in one object, and a destructured object below it unwraps to positional.
-/** @import { ParameterDeclaration, SignatureDeclaration, TypeChecker } from "typescript-6" */
+/** @import { SignatureDeclaration, TypeChecker } from "typescript-6" */
 
 import {
   disabledNodeOf,
@@ -59,21 +59,18 @@ export const parameterShape = {
           ? []
           : parameterTriggers(slots, checker);
         const belowLineIndexes = belowLineObjectIndexes(signature, checker);
-        const namedBagNodes = disabledNamedBagNodes(signature, checker);
+        const namedBagSites = disabledNamedBagSites(signature, checker);
         if (
           triggers.length === 0 &&
           belowLineIndexes.length === 0 &&
-          namedBagNodes.length === 0
+          namedBagSites.length === 0
         ) {
           return;
         }
         if (isExemptSignature(signature, program)) return;
-        for (const namedBagNode of namedBagNodes) {
+        for (const { isAtFunction, index } of namedBagSites) {
           context.report({
-            node:
-              namedBagNode === signature
-                ? node
-                : node.params[signature.parameters.indexOf(namedBagNode)],
+            node: isAtFunction ? node : node.params[index],
             messageId: "namedBag",
           });
         }
@@ -112,19 +109,19 @@ function belowLineObjectIndexes(signature, checker) {
 }
 
 /**
- * The nodes carrying this rule's disable comment over a destructured named type below the line: the named-bag check reads that comment as its exemption, so reporting the shape here keeps ESLint from pruning the comment as unused.
+ * Where this rule's disable comment sits over a destructured named type below the line, the function or the parameter at `index`: the named-bag check reads that comment as its exemption, so reporting the shape here keeps ESLint from pruning the comment as unused.
  * @param {SignatureDeclaration} signature
  * @param {TypeChecker} checker
- * @returns {(SignatureDeclaration | ParameterDeclaration)[]}
+ * @returns {{ isAtFunction: boolean, index: number }[]}
  */
-function disabledNamedBagNodes(signature, checker) {
+function disabledNamedBagSites(signature, checker) {
   return signature.parameters.flatMap((parameter, index) => {
     const disabledNode = disabledNodeOf(signature, parameter);
     if (disabledNode === undefined) return [];
     const fields = namedTypeSlots(parameter, checker);
     if (fields === undefined) return [];
     return isBelowLineUnwrapped({ signature, index, fields, checker })
-      ? [disabledNode]
+      ? [{ isAtFunction: disabledNode === signature, index }]
       : [];
   });
 }
