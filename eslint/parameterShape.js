@@ -1,11 +1,12 @@
 // ADR 0002's line in both directions: positional parameters that cross it go in one object, and a destructured object below it unwraps to positional.
-import ts from "typescript-6";
+/** @import { Declaration, Program, SignatureDeclaration, Type, TypeChecker } from "typescript-6" */
 
 import {
   parameterSlots,
   parameterTriggers,
   unwrappedSlots,
 } from "./parameterLine.js";
+import { ts } from "./typescriptApi.js";
 
 // Interface method signatures and function types count, so a repo-owned type is reported for the functions it receives.
 const functionForms = [
@@ -39,7 +40,7 @@ export const parameterShape = {
   create(context) {
     const services = context.sourceCode.parserServices;
     // A file outside every tsconfig has no program, and the rule can't read its types.
-    /** @type {ts.Program | undefined} */
+    /** @type {Program | undefined} */
     const program = services?.program ?? undefined;
     if (program === undefined) return {};
     const nodeMap = services?.esTreeNodeToTSNodeMap;
@@ -48,7 +49,7 @@ export const parameterShape = {
       /** @param {any} node */
       [functionForms.join(", ")](node) {
         if (isCallArgument(node)) return;
-        /** @type {ts.SignatureDeclaration} */
+        /** @type {SignatureDeclaration} */
         const signature = nodeMap.get(node);
         if (isEqualityCheck(signature, checker)) return;
         const slots = parameterSlots(signature.parameters, checker);
@@ -78,8 +79,8 @@ export const parameterShape = {
 
 /**
  * The indexes of the destructured objects whose fields, unwrapped in place, would cross none of the triggers.
- * @param {ts.SignatureDeclaration} signature
- * @param {ts.TypeChecker} checker
+ * @param {SignatureDeclaration} signature
+ * @param {TypeChecker} checker
  * @returns {number[]}
  */
 function belowLineObjects(signature, checker) {
@@ -111,7 +112,7 @@ function isCallArgument(node) {
 }
 
 /**
- * @param {ts.SignatureDeclaration} signature
+ * @param {SignatureDeclaration} signature
  * @returns {boolean}
  */
 function isPredicate(signature) {
@@ -120,8 +121,8 @@ function isPredicate(signature) {
 
 // Equality is symmetric, so a swapped call can't change the answer.
 /**
- * @param {ts.SignatureDeclaration} signature
- * @param {ts.TypeChecker} checker
+ * @param {SignatureDeclaration} signature
+ * @param {TypeChecker} checker
  * @returns {boolean}
  */
 function isEqualityCheck(signature, checker) {
@@ -139,7 +140,7 @@ function isEqualityCheck(signature, checker) {
 }
 
 /**
- * @param {ts.Type} type
+ * @param {Type} type
  * @returns {boolean}
  */
 function isBooleanUnion(type) {
@@ -152,7 +153,7 @@ function isBooleanUnion(type) {
 }
 
 /**
- * @param {ts.SignatureDeclaration} signature
+ * @param {SignatureDeclaration} signature
  * @returns {string | undefined}
  */
 function nameOf(signature) {
@@ -165,8 +166,8 @@ function nameOf(signature) {
 
 // A function typed by what receives it is reported at that type when the repo owns it; an outside package's type can't change, so the function takes a disable comment.
 /**
- * @param {ts.SignatureDeclaration} signature
- * @param {ts.Program} program
+ * @param {SignatureDeclaration} signature
+ * @param {Program} program
  * @returns {boolean}
  */
 function isTypedByRepo(signature, program) {
@@ -181,9 +182,9 @@ function isTypedByRepo(signature, program) {
 }
 
 /**
- * @param {ts.SignatureDeclaration} signature
- * @param {ts.TypeChecker} checker
- * @returns {ts.Declaration | undefined}
+ * @param {SignatureDeclaration} signature
+ * @param {TypeChecker} checker
+ * @returns {Declaration | undefined}
  */
 function receivingDeclaration(signature, checker) {
   if (

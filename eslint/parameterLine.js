@@ -1,15 +1,16 @@
 // ADR 0002's line over TypeScript's own nodes and a checker, so a check outside ESLint, run over a TypeScript 6 program, shares it.
-import ts from "typescript-6";
+/** @import { ParameterDeclaration, Type, TypeChecker } from "typescript-6" */
+import { ts } from "./typescriptApi.js";
 
 /**
  * A parameter as the line counts it: a positional parameter, or a field of a destructured object once unwrapped.
- * @typedef {{ name: string, type: ts.Type, isOptional: boolean }} ParameterSlot
+ * @typedef {{ name: string, type: Type, isOptional: boolean }} ParameterSlot
  */
 
 /**
  * The triggers a signature crosses, each named for a message; none means it stays positional.
  * @param {ParameterSlot[]} slots
- * @param {ts.TypeChecker} checker
+ * @param {TypeChecker} checker
  * @returns {string[]}
  */
 export function parameterTriggers(slots, checker) {
@@ -32,8 +33,8 @@ export function parameterTriggers(slots, checker) {
 
 /**
  * Each parameter but a `this:` one, a rest parameter counting as one.
- * @param {readonly ts.ParameterDeclaration[]} parameters
- * @param {ts.TypeChecker} checker
+ * @param {readonly ParameterDeclaration[]} parameters
+ * @param {TypeChecker} checker
  * @returns {ParameterSlot[]}
  */
 export function parameterSlots(parameters, checker) {
@@ -48,8 +49,8 @@ export function parameterSlots(parameters, checker) {
 
 /**
  * The fields a destructured, inline-typed object parameter would unwrap to; `undefined` for any other parameter, a whole value or a named type.
- * @param {ts.ParameterDeclaration} parameter
- * @param {ts.TypeChecker} checker
+ * @param {ParameterDeclaration} parameter
+ * @param {TypeChecker} checker
  * @returns {ParameterSlot[] | undefined}
  */
 export function unwrappedSlots(parameter, checker) {
@@ -70,7 +71,7 @@ export function unwrappedSlots(parameter, checker) {
 
 /**
  * @param {ParameterSlot[]} slots
- * @param {ts.TypeChecker} checker
+ * @param {TypeChecker} checker
  * @returns {[ParameterSlot, ParameterSlot] | undefined}
  */
 function swappablePair(slots, checker) {
@@ -86,8 +87,8 @@ function swappablePair(slots, checker) {
 
 // Each type is taken without `undefined`, as declared, so a literal type stays narrow; `any` never counts.
 /**
- * @param {[ts.Type, ts.Type]} pair
- * @param {ts.TypeChecker} checker
+ * @param {[Type, Type]} pair
+ * @param {TypeChecker} checker
  * @returns {boolean}
  */
 function isSwappable([first, second], checker) {
@@ -101,7 +102,7 @@ function isSwappable([first, second], checker) {
 }
 
 /**
- * @param {ts.Type} type
+ * @param {Type} type
  * @returns {boolean}
  */
 function isBoolean(type) {
@@ -113,8 +114,8 @@ function isBoolean(type) {
 }
 
 /**
- * @param {ts.Type} type
- * @returns {ts.Type[]}
+ * @param {Type} type
+ * @returns {Type[]}
  */
 function definedMembersOf(type) {
   const members = type.isUnion() ? type.types : [type];
@@ -124,7 +125,7 @@ function definedMembersOf(type) {
 }
 
 /**
- * @param {ts.Type} type
+ * @param {Type} type
  * @returns {boolean}
  */
 function isAny(type) {
@@ -132,9 +133,9 @@ function isAny(type) {
 }
 
 /**
- * @param {ts.ParameterDeclaration} parameter
- * @param {ts.TypeChecker} checker
- * @returns {ts.Type}
+ * @param {ParameterDeclaration} parameter
+ * @param {TypeChecker} checker
+ * @returns {Type}
  */
 function declaredTypeOf(parameter, checker) {
   if (parameter.type !== undefined) {
@@ -144,7 +145,7 @@ function declaredTypeOf(parameter, checker) {
 }
 
 /**
- * @param {ts.ParameterDeclaration} parameter
+ * @param {ParameterDeclaration} parameter
  * @returns {boolean}
  */
 function isOptionalParameter(parameter) {
@@ -154,7 +155,7 @@ function isOptionalParameter(parameter) {
 }
 
 /**
- * @param {ts.ParameterDeclaration} parameter
+ * @param {ParameterDeclaration} parameter
  * @returns {boolean}
  */
 function isThisParameter(parameter) {
