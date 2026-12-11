@@ -80,7 +80,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 - `Lint-backed` **A guard throws rather than nests: no `else` after a `return`, no lone `if` inside an `else`; an exhaustiveness check ends in a trailing `throw new Error(...)`**, in an `else` only where the branches before it don't return.
 - `Lint-backed` **`try`/`catch` sits only at a boundary, to handle a specific expected failure or to add context and rethrow with `cause`; a caught error is never swallowed** ([why](./code-style/error-handling.md#catch-only-at-a-boundary)).
 - `Normative` `[integrity]` **Skip-and-log only where one bad item mustn't block the rest, or for best-effort side work; the skip lands in the run's report and leaves no data wrong** ([why](./code-style/error-handling.md#throw-instead-of-skip-and-log)).
-- `Normative` **`Val.assert(value, "label")` for a typed value that may be missing, and `Val.validate` or `Val.is` for untyped outside data**, from `@byronbroughten/utils`; byro-repo's runner checks untyped JSON by hand, since its scripts run from source under plain node and take no dependency on a built package.
+- `Normative` **`Val.assert(value, "label")` for a typed value that may be missing, and `Val.validate` or `Val.is` for untyped outside data**, from `@byronbroughten/utils`; code whose scripts run from source under plain node checks untyped JSON by hand, since it takes no dependency on a built package.
 - `Lint-backed` **No non-null assertion `!`** ([why](./code-style/error-handling.md#valassert-over-)).
 
 ## Types
