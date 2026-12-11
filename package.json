@@ -17,6 +17,10 @@
   "exports": {
     "./eslint": "./eslint.js",
     "./tsconfig.base.json": "./tsconfig.base.json",
+    "./toolConfigs": {
+      "types": "./toolConfigs.d.ts",
+      "default": "./toolConfigs.js"
+    },
     "./typescript6": "./typescript6.js"
   },
   "bin": {
@@ -25,6 +29,8 @@
   "files": [
     "eslint.js",
     "eslint",
+    "toolConfigs.js",
+    "toolConfigs.d.ts",
     "typescript6.js",
     "tsconfig.base.json",
     "docLint.js",

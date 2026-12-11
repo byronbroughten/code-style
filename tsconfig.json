@@ -15,6 +15,7 @@
     "docLint.test.ts",
     "eslint.js",
     "eslint/*.js",
+    "toolConfigs.js",
     "typescript6.js",
     "typescript6.test.ts"
   ]

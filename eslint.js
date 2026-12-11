@@ -24,6 +24,7 @@ import { recordPropertyCasingOf } from "./eslint/recordPropertyCasing.js";
 import { syntaxRuleOf } from "./eslint/syntaxRule.js";
 import { testBesideSubject } from "./eslint/testBesideSubject.js";
 import { testModuleIsolation } from "./eslint/testModuleIsolation.js";
+import { toolConfigs } from "./toolConfigs.js";
 
 export const variableNaming = {
   selector: "variable",
@@ -108,12 +109,6 @@ const networkMessage =
   "A test reaches no network and opens no real port (code-style.md, Tests).";
 const networkModules = ["http", "https", "http2", "net", "tls", "dgram"];
 const codeExtensions = [".ts", ".mts", ".js", ".mjs"];
-const toolConfigs = [
-  "eslint.config.mjs",
-  "rollup.config.mjs",
-  "vitest.config.ts",
-  "vitest.config.test.ts",
-];
 // Tool configs sit outside every tsconfig; a pattern is relative to where ESLint runs, so `*/*/` reaches a workspace package's when a root lints it.
 const defaultProjectFiles = [
   ...toolConfigs,
