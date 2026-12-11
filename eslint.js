@@ -17,6 +17,7 @@ import { noCrossPackageImport } from "./eslint/noCrossPackageImport.js";
 import { noForIn } from "./eslint/noForIn.js";
 import { noNull } from "./eslint/noNull.js";
 import { noOverload } from "./eslint/noOverload.js";
+import { parameterShape } from "./eslint/parameterShape.js";
 import { privateHelperUsesThis } from "./eslint/privateHelperUsesThis.js";
 import { privateMemberUnderscore } from "./eslint/privateMemberUnderscore.js";
 import { recordPropertyCasingOf } from "./eslint/recordPropertyCasing.js";
@@ -103,25 +104,6 @@ const noSetTimeoutInTests = syntaxRuleOf({
   message:
     "A test never really waits: time goes through an injected clock or fake timers (code-style.md, Tests).",
 });
-// Interface method signatures and function types count, so a repo-owned interface's method converts with its implementations.
-const functionForms = [
-  "FunctionDeclaration",
-  "FunctionExpression",
-  "ArrowFunctionExpression",
-  "TSDeclareFunction",
-  "TSEmptyBodyFunctionExpression",
-  "TSMethodSignature",
-  "TSFunctionType",
-  "TSCallSignatureDeclaration",
-  "TSConstructSignatureDeclaration",
-  "TSConstructorType",
-];
-// A predicate can't name a field of a destructured object, so a type predicate or assertion function keeps its positional parameters.
-const oneParameter = syntaxRuleOf({
-  selector: `:matches(${functionForms.join(", ")})[params.length>1]:not(CallExpression > .arguments, NewExpression > .arguments, [returnType.typeAnnotation.type='TSTypePredicate'])`,
-  message:
-    "A function takes nothing, one positional value, or one object: two or more parameters go in one object (code-style.md, Idioms). Exempt: a callback written as a call argument, a type predicate or assertion function, a constructor taking props, and a signature an outside package's type fixes, by a disable comment with its reason.",
-});
 const networkMessage =
   "A test reaches no network and opens no real port (code-style.md, Tests).";
 const networkModules = ["http", "https", "http2", "net", "tls", "dgram"];
@@ -191,8 +173,8 @@ export const eslintPreset = [
           "no-for-in": noForIn,
           "generic-constraint": genericConstraint,
           "no-null": noNull,
-          "one-parameter": oneParameter,
           "no-overload": noOverload,
+          "parameter-shape": parameterShape,
           "no-set-timeout-in-tests": noSetTimeoutInTests,
           "private-helper-uses-this": privateHelperUsesThis,
           "private-member-underscore": privateMemberUnderscore,
@@ -225,7 +207,7 @@ export const eslintPreset = [
       // A package turns it off for its files facing an outside wire shape, as it does no-null.
       "style/boolean-prefix": ["error", booleanNaming],
       // Off until each area's sweep converts its code: that area's config turns it on in a block of its own.
-      "style/one-parameter": "off",
+      "style/parameter-shape": "off",
       // The three below have no fix, so existing violations wait in the suppressions file.
       "style/record-property-casing": "error",
       "style/generic-constraint": "error",
