@@ -5,16 +5,14 @@ import { roots } from "./roots.js";
 
 /** @typedef {import("../docLint.js").Docs} Docs */
 /** @typedef {import("../docLint.js").Report} Report */
-/** @typedef {{ docs: Docs, known: Set<string>, trackedRoots: Set<string>, published: Set<string>, slugsOf: (path: string) => Set<string>, report: Report }} LinkContext */
+/** @typedef {{ path: string, text: string, docs: Docs, known: Set<string>, trackedRoots: Set<string>, published: Set<string>, slugsOf: (path: string) => Set<string>, report: Report }} LinkContext */
 
 export const linkCheck = {
   /**
-   * @param {string} path
-   * @param {string} text
    * @param {LinkContext} context
    * @returns {void}
    */
-  check(path, text, { docs, known, trackedRoots, published, slugsOf, report }) {
+  check({ path, text, docs, known, trackedRoots, published, slugsOf, report }) {
     // A published package ships without the rest of the repo, so each checked doc in it must stand alone.
     const publishedIn = published.has(roots.docRoot(path))
       ? roots.docRoot(path)
@@ -25,8 +23,12 @@ export const linkCheck = {
       const file = linkReader.fileOf(target);
       const anchor =
         hashAt === -1 ? null : decodeURIComponent(target.slice(hashAt + 1));
-      const resolved = file === "" ? path : linkReader.resolveLink(path, file);
-      if (publishedIn !== undefined && !isInside(resolved, publishedIn)) {
+      const resolved =
+        file === "" ? path : linkReader.resolveLink({ from: path, file });
+      if (
+        publishedIn !== undefined &&
+        !isInside({ resolved, root: publishedIn })
+      ) {
         report(
           line,
           `link ${target} leaves ${scope}; its published docs link only inside ${scope}`,
@@ -75,10 +77,9 @@ export const linkCheck = {
 };
 
 /**
- * @param {string} resolved
- * @param {string} root
+ * @param {{ resolved: string, root: string }} paths
  */
-function isInside(resolved, root) {
+function isInside({ resolved, root }) {
   if (root === "") return resolved !== ".." && !resolved.startsWith("../");
   return resolved.startsWith(`${root}/`);
 }

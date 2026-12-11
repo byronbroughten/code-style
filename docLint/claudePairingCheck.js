@@ -6,12 +6,10 @@ import { posix } from "node:path";
 
 export const claudePairingCheck = {
   /**
-   * @param {string} path
-   * @param {Docs} docs
-   * @param {Report} report
+   * @param {{ path: string, docs: Docs, report: Report }} args
    * @returns {void}
    */
-  check(path, docs, report) {
+  check({ path, docs, report }) {
     const claude = posix.join(posix.dirname(path), "CLAUDE.md");
     const isImported = (docs[claude] ?? "")
       .split("\n")

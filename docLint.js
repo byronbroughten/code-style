@@ -63,7 +63,9 @@ export function checkDocs({ docs, paths = [], published = [] }) {
       violations.push({ path, line, message });
     }
     if (isLinkChecked(path)) {
-      linkCheck.check(path, text, {
+      linkCheck.check({
+        path,
+        text,
         docs,
         known,
         trackedRoots,
@@ -83,7 +85,7 @@ export function checkDocs({ docs, paths = [], published = [] }) {
     if (observationIndexes.has(path)) observationCheck.check(text, report);
     if (ruleTierCheck.isTiered(text)) ruleTierCheck.check(text, report);
     if (posix.basename(path) === "AGENTS.md" && path !== "AGENTS.md") {
-      claudePairingCheck.check(path, docs, report);
+      claudePairingCheck.check({ path, docs, report });
     }
   }
   violations.push(...skillIndexCheck.violations(docs));

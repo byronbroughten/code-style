@@ -20,11 +20,12 @@ export const skillIndexCheck = {
     const index = docs[skillIndex.doc];
     if (index === undefined) return [];
     const linked = new Set(
-      linkReader
-        .linksIn(index)
-        .map(({ target }) =>
-          linkReader.resolveLink(skillIndex.doc, linkReader.fileOf(target)),
-        ),
+      linkReader.linksIn(index).map(({ target }) =>
+        linkReader.resolveLink({
+          from: skillIndex.doc,
+          file: linkReader.fileOf(target),
+        }),
+      ),
     );
     return Object.keys(docs).flatMap((doc) => {
       const skill = skillIndex.skillPattern.exec(doc)?.[1];

@@ -37,11 +37,10 @@ export const linkReader = {
   },
 
   /**
-   * @param {string} from
-   * @param {string} file
+   * @param {{ from: string, file: string }} link
    * @returns {string}
    */
-  resolveLink(from, file) {
+  resolveLink({ from, file }) {
     const joined = file.startsWith("/")
       ? file.slice(1)
       : posix.join(posix.dirname(from), file);
