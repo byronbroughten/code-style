@@ -2,9 +2,9 @@
 
 Disclosed from [`docs/code-style.md`](../code-style.md), "Idioms". The rules are there, one line each; this file holds the examples and the why.
 
-## One positional value or one object
+## Positional until a call would hide which argument is which
 
-A rule that switched to an object at three parameters, or two of one type, flipped its verdict as a function grew, so the next added parameter restructured every caller and the switch point needed a reviewer's judgment. Nothing, one value or one object needs no judgment and lint can check it; [ADR 0002](../adr/0002-a-function-takes-at-most-one-parameter-and-two-or-more-go-in-one-object.md) has the options weighed and the exemptions. A two-parameter function passed by name is wrapped at the call site, as `.sort((a, b) => compareRows({ a, b }))`.
+An object earns its braces where a positional call can be misread: `copy(target, source)` compiles swapped, `sync(table, true)` doesn't say what `true` is, and `f(undefined, b)` skips an optional argument. Elsewhere positional reads like the libraries beside it, `addDays(date, 3)`, and a bag like `{ table }` only repeats the names. Each trigger is a question the type checker answers, so lint needs no judgment, and a command converts in either direction; [ADR 0002](../adr/0002-parameters-are-positional-until-a-call-would-hide-which-argument-is-which.md) has the options weighed and the exemptions. Sorting goes by a key, such as `(row) => row.dueDate`, rather than a comparator whose argument order and sign a reader has to remember.
 
 ## `for…of` over `forEach`
 
