@@ -10,30 +10,38 @@ const baseDocs = {
   "AGENTS.md": "# Root\n",
   "CLAUDE.md": "@AGENTS.md\n",
 };
-function check(
-  docs: Docs,
-  paths: string[] = [],
-  published?: string | string[],
-): Violation[] {
+function check({
+  docs,
+  paths = [],
+  published,
+}: {
+  docs: Docs;
+  paths?: string[];
+  published?: string | string[];
+}): Violation[] {
   return checkDocs({
     docs: { ...baseDocs, ...docs },
     paths,
     published: typeof published === "string" ? [published] : published,
   });
 }
-function messages(
-  docs: Docs,
-  paths?: string[],
-  published?: string | string[],
-): string[] {
-  return check(docs, paths, published).map(
+function messages({
+  docs,
+  paths,
+  published,
+}: {
+  docs: Docs;
+  paths?: string[];
+  published?: string | string[];
+}): string[] {
+  return check({ docs, paths, published }).map(
     (each) => `${each.path}: ${each.message}`,
   );
 }
 
 describe("checkDocs", () => {
   it("passes a clean tree", () => {
-    expect(check({})).toEqual([]);
+    expect(check({ docs: {} })).toEqual([]);
   });
 
   describe("links", () => {
@@ -42,18 +50,20 @@ describe("checkDocs", () => {
         "docs/a.md": "[b](./b.md) and [src](../src/x.ts) and [dir](./sub/)\n",
         "docs/b.md": "# B\n",
       };
-      expect(check(docs, ["src/x.ts", "docs/sub"])).toEqual([]);
+      expect(check({ docs, paths: ["src/x.ts", "docs/sub"] })).toEqual([]);
     });
 
     it("fails a relative link to a missing file", () => {
-      expect(messages({ "docs/a.md": "See [gone](./gone.md).\n" })).toEqual([
-        "docs/a.md: broken link ./gone.md: no file docs/gone.md",
-      ]);
+      expect(
+        messages({ docs: { "docs/a.md": "See [gone](./gone.md).\n" } }),
+      ).toEqual(["docs/a.md: broken link ./gone.md: no file docs/gone.md"]);
     });
 
     it("reports the line of a broken link", () => {
       const [violation] = check({
-        "docs/a.md": "# A\n\ntext\n[gone](./gone.md)\n",
+        docs: {
+          "docs/a.md": "# A\n\ntext\n[gone](./gone.md)\n",
+        },
       });
       expect(violation?.line).toBe(4);
     });
@@ -64,7 +74,7 @@ describe("checkDocs", () => {
           "[ok](./b.md#the-gsheets-mcp-tools--more) [same](#top-level)\n# Top level\n",
         "docs/b.md": "### The `gsheets` MCP tools & more\n",
       };
-      expect(check(docs)).toEqual([]);
+      expect(check({ docs })).toEqual([]);
     });
 
     it("fails an anchor that matches no heading", () => {
@@ -72,14 +82,14 @@ describe("checkDocs", () => {
         "docs/a.md": "[x](./b.md#nope)\n",
         "docs/b.md": "# Yes\n",
       };
-      expect(messages(docs)).toEqual([
+      expect(messages({ docs })).toEqual([
         "docs/a.md: broken anchor ./b.md#nope: no heading slugs to nope in docs/b.md",
       ]);
     });
 
     it("numbers repeated headings as GitHub does", () => {
       const docs = { "docs/a.md": "# Same\n# Same\n[x](#same-1)\n" };
-      expect(check(docs)).toEqual([]);
+      expect(check({ docs })).toEqual([]);
     });
 
     it("ignores external links and links inside code", () => {
@@ -87,13 +97,13 @@ describe("checkDocs", () => {
         "docs/a.md":
           "[w](https://x.y/z) `[c](./c.md)`\n```\n[d](./d.md)\n```\n",
       };
-      expect(check(docs)).toEqual([]);
+      expect(check({ docs })).toEqual([]);
     });
 
     it("checks README's links", () => {
-      expect(messages({ "README.md": "[gone](./gone.md)\n" })).toEqual([
-        "README.md: broken link ./gone.md: no file gone.md",
-      ]);
+      expect(
+        messages({ docs: { "README.md": "[gone](./gone.md)\n" } }),
+      ).toEqual(["README.md: broken link ./gone.md: no file gone.md"]);
     });
 
     it("fails a link to the old root STYLE.md once it lives at docs/code-style.md", () => {
@@ -101,7 +111,7 @@ describe("checkDocs", () => {
         "docs/a.md": "[style](../STYLE.md)\n",
         "docs/code-style.md": "# Style\n",
       };
-      expect(messages(docs)).toEqual([
+      expect(messages({ docs })).toEqual([
         "docs/a.md: broken link ../STYLE.md: no file STYLE.md",
       ]);
     });
@@ -109,9 +119,11 @@ describe("checkDocs", () => {
     it("checks a package's docs, GLOSSARY.md and README.md", () => {
       expect(
         messages({
-          "packages/app/docs/a.md": "[gone](./gone.md)\n",
-          "packages/app/GLOSSARY.md": "[gone](./gone.md)\n",
-          "packages/app/README.md": "[gone](./gone.md)\n",
+          docs: {
+            "packages/app/docs/a.md": "[gone](./gone.md)\n",
+            "packages/app/GLOSSARY.md": "[gone](./gone.md)\n",
+            "packages/app/README.md": "[gone](./gone.md)\n",
+          },
         }),
       ).toEqual([
         "packages/app/docs/a.md: broken link ./gone.md: no file packages/app/docs/gone.md",
@@ -123,8 +135,10 @@ describe("checkDocs", () => {
     it("checks the config workspace's docs and README.md", () => {
       expect(
         messages({
-          "config/docs/a.md": "[gone](./gone.md)\n",
-          "config/README.md": "[gone](./gone.md)\n",
+          docs: {
+            "config/docs/a.md": "[gone](./gone.md)\n",
+            "config/README.md": "[gone](./gone.md)\n",
+          },
         }),
       ).toEqual([
         "config/docs/a.md: broken link ./gone.md: no file config/docs/gone.md",
@@ -135,8 +149,10 @@ describe("checkDocs", () => {
     it("checks every SKILL.md", () => {
       expect(
         messages({
-          ".claude/skills/x/SKILL.md": "[gone](./gone.md)\n",
-          "runner/skills/x/SKILL.md": "[gone](./gone.md)\n",
+          docs: {
+            ".claude/skills/x/SKILL.md": "[gone](./gone.md)\n",
+            "runner/skills/x/SKILL.md": "[gone](./gone.md)\n",
+          },
         }),
       ).toEqual([
         ".claude/skills/x/SKILL.md: broken link ./gone.md: no file .claude/skills/x/gone.md",
@@ -146,7 +162,7 @@ describe("checkDocs", () => {
 
     it("leaves unlisted docs unchecked", () => {
       expect(
-        check({ ".claude/skills/x/notes.md": "[gone](./gone.md)\n" }),
+        check({ docs: { ".claude/skills/x/notes.md": "[gone](./gone.md)\n" } }),
       ).toEqual([]);
     });
   });
@@ -159,12 +175,12 @@ describe("checkDocs", () => {
         "AGENTS.md":
           "[fw](./packages/framework/src/x.ts) [dir](./packages/framework/) [doc](./packages/framework/docs/a.md#nope)\n",
       };
-      expect(check(docs, paths)).toEqual([]);
+      expect(check({ docs, paths })).toEqual([]);
     });
 
     it("still checks a link into a tracked package", () => {
       const docs = { "AGENTS.md": "[gone](./packages/app/src/gone.ts)\n" };
-      expect(messages(docs, paths)).toEqual([
+      expect(messages({ docs, paths })).toEqual([
         "AGENTS.md: broken link ./packages/app/src/gone.ts: no file packages/app/src/gone.ts",
       ]);
     });
@@ -174,14 +190,14 @@ describe("checkDocs", () => {
         "AGENTS.md": "[gone](./packages/app/docs/gone.md)\n",
         "packages/app/docs/a.md": "# A\n",
       };
-      expect(messages(docs)).toEqual([
+      expect(messages({ docs })).toEqual([
         "AGENTS.md: broken link ./packages/app/docs/gone.md: no file packages/app/docs/gone.md",
       ]);
     });
 
     it("checks a link outside packages/ whatever is tracked", () => {
       expect(
-        messages({ "AGENTS.md": "[gone](./src/gone.ts)\n" }, paths),
+        messages({ docs: { "AGENTS.md": "[gone](./src/gone.ts)\n" }, paths }),
       ).toEqual(["AGENTS.md: broken link ./src/gone.ts: no file src/gone.ts"]);
     });
   });
@@ -196,8 +212,8 @@ describe("checkDocs", () => {
 
     it("fails a published framework doc linking outside the framework", () => {
       expect(
-        messages(
-          {
+        messages({
+          docs: {
             "packages/framework/docs/a.md":
               "[style](../../../docs/code-style.md)\n",
             "packages/framework/GLOSSARY.md":
@@ -208,7 +224,7 @@ describe("checkDocs", () => {
           },
           paths,
           published,
-        ),
+        }),
       ).toEqual([
         "packages/framework/docs/a.md: link ../../../docs/code-style.md leaves packages/framework; its published docs link only inside packages/framework",
         "packages/framework/GLOSSARY.md: link ../real-estate/src/y.ts leaves packages/framework; its published docs link only inside packages/framework",
@@ -228,7 +244,7 @@ describe("checkDocs", () => {
         "packages/framework/README.md":
           "[a](./docs/a.md) [abs](/packages/framework/src/x.ts)\n",
       };
-      expect(check(docs, paths, published)).toEqual([]);
+      expect(check({ docs, paths, published })).toEqual([]);
     });
 
     it("fails a published framework's AGENTS.md and CLAUDE.md linking outside it", () => {
@@ -238,7 +254,7 @@ describe("checkDocs", () => {
           "[root](../../../docs/code-style.md)\n",
         "packages/framework/src/CLAUDE.md": "@AGENTS.md\n",
       };
-      expect(messages(docs, paths, published)).toEqual([
+      expect(messages({ docs, paths, published })).toEqual([
         "packages/framework/CLAUDE.md: link ../../docs/code-style.md leaves packages/framework; its published docs link only inside packages/framework",
         "packages/framework/src/AGENTS.md: link ../../../docs/code-style.md leaves packages/framework; its published docs link only inside packages/framework",
       ]);
@@ -251,7 +267,7 @@ describe("checkDocs", () => {
         "packages/framework/src/CLAUDE.md": "@AGENTS.md\n",
         "packages/framework/docs/b.md": "# B\n",
       };
-      expect(check(docs, paths, published)).toEqual([]);
+      expect(check({ docs, paths, published })).toEqual([]);
     });
 
     it("lets the app's docs link into the framework and root", () => {
@@ -259,7 +275,7 @@ describe("checkDocs", () => {
         "packages/real-estate/docs/a.md":
           "[fw](../../framework/src/x.ts) [root](../../../docs/code-style.md)\n",
       };
-      expect(check(docs, paths, published)).toEqual([]);
+      expect(check({ docs, paths, published })).toEqual([]);
     });
 
     it("applies the rule to whichever package is configured", () => {
@@ -268,7 +284,9 @@ describe("checkDocs", () => {
         "packages/real-estate/docs/a.md": "[fw](../../framework/src/x.ts)\n",
         "packages/real-estate/README.md": "[root](../../docs/code-style.md)\n",
       };
-      expect(messages(docs, paths, "packages/real-estate")).toEqual([
+      expect(
+        messages({ docs, paths, published: "packages/real-estate" }),
+      ).toEqual([
         "packages/real-estate/docs/a.md: link ../../framework/src/x.ts leaves packages/real-estate; its published docs link only inside packages/real-estate",
         "packages/real-estate/README.md: link ../../docs/code-style.md leaves packages/real-estate; its published docs link only inside packages/real-estate",
       ]);
@@ -276,10 +294,12 @@ describe("checkDocs", () => {
 
     it("rejects a published folder that is neither . nor a workspace folder nor a package", () => {
       const expected = 'published must be ".", "config", or packages/<name>';
-      expect(() => check({}, paths, "packages/framwork/docs")).toThrow(
+      expect(() =>
+        check({ docs: {}, paths, published: "packages/framwork/docs" }),
+      ).toThrow(expected);
+      expect(() => check({ docs: {}, paths, published: "elsewhere" })).toThrow(
         expected,
       );
-      expect(() => check({}, paths, "elsewhere")).toThrow(expected);
     });
 
     it("holds the config workspace folder's docs when it is published", () => {
@@ -292,7 +312,9 @@ describe("checkDocs", () => {
         "config/AGENTS.md": "[root](../docs/x.md)\n",
         "config/CLAUDE.md": "@AGENTS.md\n",
       };
-      expect(messages(docs, ["docs/x.md"], "config")).toEqual([
+      expect(
+        messages({ docs, paths: ["docs/x.md"], published: "config" }),
+      ).toEqual([
         "config/docs/code-style.md: link ../../docs/x.md leaves config; its published docs link only inside config",
         "config/README.md: link ../AGENTS.md leaves config; its published docs link only inside config",
         "config/AGENTS.md: link ../docs/x.md leaves config; its published docs link only inside config",
@@ -300,7 +322,7 @@ describe("checkDocs", () => {
     });
 
     it("rejects a workspace folder the repo doesn't track", () => {
-      expect(() => check({}, paths, "config")).toThrow(
+      expect(() => check({ docs: {}, paths, published: "config" })).toThrow(
         "published package config has no tracked files",
       );
     });
@@ -311,23 +333,25 @@ describe("checkDocs", () => {
         "config/docs/a.md": "[root](../../docs/code-style.md)\n",
         "packages/real-estate/docs/a.md": "[fw](../../framework/src/x.ts)\n",
       };
-      expect(messages(docs, paths, ["packages/framework", "config"])).toEqual([
+      expect(
+        messages({ docs, paths, published: ["packages/framework", "config"] }),
+      ).toEqual([
         "packages/framework/docs/a.md: link ../../real-estate/src/y.ts leaves packages/framework; its published docs link only inside packages/framework",
         "config/docs/a.md: link ../../docs/code-style.md leaves config; its published docs link only inside config",
       ]);
     });
 
     it("rejects a published package the repo doesn't track", () => {
-      expect(() => check({}, paths, "packages/framwork")).toThrow(
-        "published package packages/framwork has no tracked files",
-      );
+      expect(() =>
+        check({ docs: {}, paths, published: "packages/framwork" }),
+      ).toThrow("published package packages/framwork has no tracked files");
     });
 
     it("holds no package to the rule when none is configured", () => {
       const docs = {
         "packages/framework/docs/a.md": "[root](../../../docs/code-style.md)\n",
       };
-      expect(check(docs, paths)).toEqual([]);
+      expect(check({ docs, paths })).toEqual([]);
     });
 
     it("holds the repo's own docs when the repo root is the published package", () => {
@@ -337,7 +361,7 @@ describe("checkDocs", () => {
         "docs/c.md": "[out](../../elsewhere.md)\n",
         "README.md": "[a](/docs/a.md)\n",
       };
-      expect(messages(docs, [], ".")).toEqual([
+      expect(messages({ docs, paths: [], published: "." })).toEqual([
         "docs/c.md: link ../../elsewhere.md leaves the repo; its published docs link only inside the repo",
         "docs/c.md: broken link ../../elsewhere.md: no file ../elsewhere.md",
       ]);
@@ -347,7 +371,7 @@ describe("checkDocs", () => {
   describe("rule lines", () => {
     it("passes a rules-file rule line of any length", () => {
       expect(
-        check({ "docs/code-style.md": `- **${"x".repeat(600)}**\n` }),
+        check({ docs: { "docs/code-style.md": `- **${"x".repeat(600)}**\n` } }),
       ).toEqual([]);
     });
   });
@@ -379,7 +403,7 @@ describe("checkDocs", () => {
     };
     function failureAt(rule: string): { line: number; message: string }[] {
       const docs = { ...reasoning, [rules]: tiered(rule) };
-      return check(docs).map(({ line, message }) => ({
+      return check({ docs }).map(({ line, message }) => ({
         line,
         message,
       }));
@@ -389,17 +413,19 @@ describe("checkDocs", () => {
     it("passes tiered rule lines, with or without the integrity tag, and the lines that aren't rules", () => {
       expect(
         check({
-          ...reasoning,
-          [rules]: tiered(
-            "- `Normative` **A rule.**",
-            "- `Lint-backed` `[integrity]` **A rule**; its exception.",
-            "- `Guidance` **A rule.**",
-            "  - a nested bullet with no tier",
-            "",
-            "| An | example table |",
-            "| --- | --- |",
-            "| untiered | row |",
-          ),
+          docs: {
+            ...reasoning,
+            [rules]: tiered(
+              "- `Normative` **A rule.**",
+              "- `Lint-backed` `[integrity]` **A rule**; its exception.",
+              "- `Guidance` **A rule.**",
+              "  - a nested bullet with no tier",
+              "",
+              "| An | example table |",
+              "| --- | --- |",
+              "| untiered | row |",
+            ),
+          },
         }),
       ).toEqual([]);
     });
@@ -456,7 +482,7 @@ describe("checkDocs", () => {
 
     it("leaves a doc with no Rule tiers heading unchecked", () => {
       expect(
-        check({ "docs/a.md": "# A\n\n## Rules\n\n- **A rule.**\n" }),
+        check({ docs: { "docs/a.md": "# A\n\n## Rules\n\n- **A rule.**\n" } }),
       ).toEqual([]);
     });
   });
@@ -464,7 +490,9 @@ describe("checkDocs", () => {
   describe("line-number citations", () => {
     it("fails a .md:<n> citation in any markdown file, naming its line", () => {
       const violations = check({
-        "notes/a.md": "# A\n\nSee [`b.md:38`](./b.md#ticket-size).\n",
+        docs: {
+          "notes/a.md": "# A\n\nSee [`b.md:38`](./b.md#ticket-size).\n",
+        },
       });
       expect(violations).toEqual([
         {
@@ -480,9 +508,11 @@ describe("checkDocs", () => {
       const cited = "Cited `planning.md:38` at a fixed commit.\n";
       expect(
         check({
-          "packages/personal/writing/agent-drafts/s.md": cited,
-          "packages/personal/inbox/changes.md": cited,
-          "inbox/proposals.md": cited,
+          docs: {
+            "packages/personal/writing/agent-drafts/s.md": cited,
+            "packages/personal/inbox/changes.md": cited,
+            "inbox/proposals.md": cited,
+          },
         }),
       ).toEqual([]);
     });
@@ -492,7 +522,7 @@ describe("checkDocs", () => {
         "docs/a.md": "[Ticket size, **Split**](./b.md#ticket-size)\n",
         "docs/b.md": "## Ticket size\n",
       };
-      expect(check(docs)).toEqual([]);
+      expect(check({ docs })).toEqual([]);
     });
   });
 
@@ -504,9 +534,11 @@ describe("checkDocs", () => {
 
     it("fails a non-README doc's link to a README, anchored or not, naming its line", () => {
       const violations = check({
-        ...readmes,
-        "docs/a.md": "# A\n\nSee [r](../runner/README.md#context-nudge).\n",
-        ".claude/skills/x/SKILL.md": "[r](../../../README.md)\n",
+        docs: {
+          ...readmes,
+          "docs/a.md": "# A\n\nSee [r](../runner/README.md#context-nudge).\n",
+          ".claude/skills/x/SKILL.md": "[r](../../../README.md)\n",
+        },
       });
       expect(violations).toEqual([
         {
@@ -524,23 +556,33 @@ describe("checkDocs", () => {
 
     it("passes a README linking a README", () => {
       expect(
-        check({ ...readmes, "README.md": "[r](./runner/README.md)\n" }),
+        check({
+          docs: { ...readmes, "README.md": "[r](./runner/README.md)\n" },
+        }),
       ).toEqual([]);
     });
 
     it("passes a README link in code or a record", () => {
       expect(
         check({
-          ...readmes,
-          "docs/a.md": "`[r](../README.md)`\n",
-          "inbox/proposals.md": "[r](../README.md)\n",
+          docs: {
+            ...readmes,
+            "docs/a.md": "`[r](../README.md)`\n",
+            "inbox/proposals.md": "[r](../README.md)\n",
+          },
         }),
       ).toEqual([]);
     });
   });
 
   describe("leads", () => {
-    function withLead(lines: number, width = 6): string {
+    function withLead({
+      lines,
+      width = 6,
+    }: {
+      lines: number;
+      width?: number;
+    }): string {
       return `# Doc\n\n${Array.from({ length: lines }, (_, i) => `line ${i}`.padEnd(width, "x")).join("\n\n")}\n\n## Section\n\nBody.\n`;
     }
     function unheaded(bytes: number): string {
@@ -548,38 +590,59 @@ describe("checkDocs", () => {
     }
 
     it("fails a docs/ file whose lead before the first ## heading is over 5 lines", () => {
-      expect(messages({ "docs/a.md": withLead(6) })).toEqual([
+      expect(
+        messages({ docs: { "docs/a.md": withLead({ lines: 6 }) } }),
+      ).toEqual([
         "docs/a.md: lead is 6 lines before the first ## heading; keep it to 5 and move the rest under a heading",
       ]);
     });
 
     it("fails a lead over 800 bytes even at 5 lines or fewer", () => {
-      expect(messages({ "docs/a.md": withLead(2, 401) })).toEqual([
+      expect(
+        messages({ docs: { "docs/a.md": withLead({ lines: 2, width: 401 }) } }),
+      ).toEqual([
         "docs/a.md: lead is 803 bytes before the first ## heading; keep it to 800 and move the rest under a heading",
       ]);
     });
 
     it("passes a lead of 5 lines and 800 bytes, not counting blank lines", () => {
-      expect(check({ "docs/a.md": withLead(5, 159) })).toEqual([]);
+      expect(
+        check({ docs: { "docs/a.md": withLead({ lines: 5, width: 159 }) } }),
+      ).toEqual([]);
     });
 
-    function withFrontMatter(frontMatter: string, doc: string): string {
+    function withFrontMatter({
+      frontMatter,
+      doc,
+    }: {
+      frontMatter: string;
+      doc: string;
+    }): string {
       return `---\n${frontMatter}\n---\n\n${doc}`;
     }
 
     it("leaves opening front matter out of the lead's lines", () => {
-      const doc = withFrontMatter("status: accepted", withLead(5));
-      expect(check({ "docs/a.md": doc })).toEqual([]);
+      const doc = withFrontMatter({
+        frontMatter: "status: accepted",
+        doc: withLead({ lines: 5 }),
+      });
+      expect(check({ docs: { "docs/a.md": doc } })).toEqual([]);
     });
 
     it("leaves opening front matter out of the lead's bytes", () => {
-      const doc = withFrontMatter("status: accepted", withLead(2, 399));
-      expect(check({ "docs/a.md": doc })).toEqual([]);
+      const doc = withFrontMatter({
+        frontMatter: "status: accepted",
+        doc: withLead({ lines: 2, width: 399 }),
+      });
+      expect(check({ docs: { "docs/a.md": doc } })).toEqual([]);
     });
 
     it("still counts the lead after front matter, from its own line", () => {
-      const doc = withFrontMatter("status: accepted", withLead(6));
-      expect(check({ "docs/a.md": doc })).toEqual([
+      const doc = withFrontMatter({
+        frontMatter: "status: accepted",
+        doc: withLead({ lines: 6 }),
+      });
+      expect(check({ docs: { "docs/a.md": doc } })).toEqual([
         {
           path: "docs/a.md",
           line: 7,
@@ -590,32 +653,41 @@ describe("checkDocs", () => {
     });
 
     it.each([
-      ["doesn't open the doc", `# Doc\n\n---\nx\n---\n\n${withLead(3)}`],
-      ["is never closed", `---\n\n${withLead(5)}`],
+      [
+        "doesn't open the doc",
+        `# Doc\n\n---\nx\n---\n\n${withLead({ lines: 3 })}`,
+      ],
+      ["is never closed", `---\n\n${withLead({ lines: 5 })}`],
     ])("counts a --- block that %s", (_, doc) => {
-      expect(messages({ "docs/a.md": doc })).toEqual([
+      expect(messages({ docs: { "docs/a.md": doc } })).toEqual([
         expect.stringContaining("lines before the first ## heading"),
       ]);
     });
 
     it("fails a docs/ file over 4 KB with no ## heading", () => {
-      expect(messages({ "docs/a.md": unheaded(4097) })).toEqual([
+      expect(messages({ docs: { "docs/a.md": unheaded(4097) } })).toEqual([
         "docs/a.md: doc is 4097 bytes with no ## heading; over 4096 bytes, give it a short lead and ## headings so it can be read by section",
       ]);
     });
 
     it("passes a docs/ file of 4 KB or less with no ## heading", () => {
-      expect(check({ "docs/a.md": unheaded(4096) })).toEqual([]);
+      expect(check({ docs: { "docs/a.md": unheaded(4096) } })).toEqual([]);
     });
 
     it("checks a package's docs/ files", () => {
-      expect(messages({ "packages/app/docs/a.md": withLead(6) })).toEqual([
+      expect(
+        messages({
+          docs: { "packages/app/docs/a.md": withLead({ lines: 6 }) },
+        }),
+      ).toEqual([
         "packages/app/docs/a.md: lead is 6 lines before the first ## heading; keep it to 5 and move the rest under a heading",
       ]);
     });
 
     it("checks the config workspace's docs/ files", () => {
-      expect(messages({ "config/docs/a.md": withLead(6) })).toEqual([
+      expect(
+        messages({ docs: { "config/docs/a.md": withLead({ lines: 6 }) } }),
+      ).toEqual([
         "config/docs/a.md: lead is 6 lines before the first ## heading; keep it to 5 and move the rest under a heading",
       ]);
     });
@@ -623,9 +695,11 @@ describe("checkDocs", () => {
     it("leaves files outside docs/ unchecked", () => {
       expect(
         check({
-          "README.md": withLead(6),
-          "packages/app/README.md": withLead(6),
-          "packages/app/src/docs/a.md": withLead(6),
+          docs: {
+            "README.md": withLead({ lines: 6 }),
+            "packages/app/README.md": withLead({ lines: 6 }),
+            "packages/app/src/docs/a.md": withLead({ lines: 6 }),
+          },
         }),
       ).toEqual([]);
     });
@@ -648,7 +722,7 @@ describe("checkDocs", () => {
       "superseded by ADR-0037",
       '"accepted, amended"',
     ])("passes status %s", (status) => {
-      expect(check({ [path]: adr(`status: ${status}`) })).toEqual([]);
+      expect(check({ docs: { [path]: adr(`status: ${status}`) } })).toEqual([]);
     });
 
     it.each([
@@ -660,29 +734,33 @@ describe("checkDocs", () => {
       "Accepted",
       "",
     ])('fails status "%s"', (status) => {
-      expect(messages({ [path]: adr(`status: ${status}`) })).toEqual([
+      expect(messages({ docs: { [path]: adr(`status: ${status}`) } })).toEqual([
         `${path}: ${failure(status)}`,
       ]);
     });
 
     it("reports the status line's number", () => {
-      const [violation] = check({ [path]: adr("date: x\nstatus: done") });
+      const [violation] = check({
+        docs: { [path]: adr("date: x\nstatus: done") },
+      });
       expect(violation?.line).toBe(3);
     });
 
     it("fails a state that runs on onto an indented line", () => {
       expect(
-        messages({ [path]: adr("status: accepted\n  by ADR-0027") }),
+        messages({ docs: { [path]: adr("status: accepted\n  by ADR-0027") } }),
       ).toEqual([`${path}: ${failure("accepted by ADR-0027")}`]);
     });
 
     it("passes a state followed by another key", () => {
-      expect(check({ [path]: adr("status: accepted\n\ndate: x") })).toEqual([]);
+      expect(
+        check({ docs: { [path]: adr("status: accepted\n\ndate: x") } }),
+      ).toEqual([]);
     });
 
     it("checks a package's ADRs", () => {
       const packaged = `packages/app/${path}`;
-      expect(messages({ [packaged]: adr("status: done") })).toEqual([
+      expect(messages({ docs: { [packaged]: adr("status: done") } })).toEqual([
         `${packaged}: ${failure("done")}`,
       ]);
     });
@@ -690,14 +768,16 @@ describe("checkDocs", () => {
     it("passes an ADR with no status in its front matter", () => {
       expect(
         check({
-          [path]: "# Decide\n\nstatus: done\n",
-          "docs/adr/0002-more.md": adr("date: x"),
+          docs: {
+            [path]: "# Decide\n\nstatus: done\n",
+            "docs/adr/0002-more.md": adr("date: x"),
+          },
         }),
       ).toEqual([]);
     });
 
     it("leaves a doc outside an ADR folder unchecked", () => {
-      expect(check({ "docs/a.md": adr("status: done") })).toEqual([]);
+      expect(check({ docs: { "docs/a.md": adr("status: done") } })).toEqual([]);
     });
   });
 
@@ -713,38 +793,48 @@ describe("checkDocs", () => {
     it("passes a listed index whose every bullet is tagged, dated and linked", () => {
       expect(
         check({
-          [index]: withBullets(
-            `Observed: a read; 2026-10-28; ${evidence}.`,
-            `Documented: the docs say so; 2026-10-29; ${evidence}.`,
-          ),
+          docs: {
+            [index]: withBullets(
+              `Observed: a read; 2026-10-28; ${evidence}.`,
+              `Documented: the docs say so; 2026-10-29; ${evidence}.`,
+            ),
+          },
         }),
       ).toEqual([]);
     });
 
     it("fails a bullet with no tag", () => {
       expect(
-        messages({ [index]: withBullets(`A read; 2026-10-28; ${evidence}.`) }),
+        messages({
+          docs: { [index]: withBullets(`A read; 2026-10-28; ${evidence}.`) },
+        }),
       ).toEqual([untagged]);
     });
 
     it("fails a bullet with no YYYY-MM-DD date", () => {
       expect(
         messages({
-          [index]: withBullets(`Observed: a read; Sept 2026; ${evidence}.`),
+          docs: {
+            [index]: withBullets(`Observed: a read; Sept 2026; ${evidence}.`),
+          },
         }),
       ).toEqual([`${index}: observation line has no YYYY-MM-DD date`]);
     });
 
     it("fails a bullet with no link", () => {
       expect(
-        messages({ [index]: withBullets("Observed: a read; 2026-10-28; #1.") }),
+        messages({
+          docs: { [index]: withBullets("Observed: a read; 2026-10-28; #1.") },
+        }),
       ).toEqual([`${index}: observation line links no evidence`]);
     });
 
     it("fails an Open: bullet", () => {
       expect(
         messages({
-          [index]: withBullets(`Open: does it? 2026-10-28; ${evidence}.`),
+          docs: {
+            [index]: withBullets(`Open: does it? 2026-10-28; ${evidence}.`),
+          },
         }),
       ).toEqual([untagged]);
     });
@@ -753,7 +843,9 @@ describe("checkDocs", () => {
       const sheetsIndex = "docs/sheets-behaviour.md";
       expect(
         messages({
-          [sheetsIndex]: withBullets(`A read; 2026-10-28; ${evidence}.`),
+          docs: {
+            [sheetsIndex]: withBullets(`A read; 2026-10-28; ${evidence}.`),
+          },
         }),
       ).toEqual([
         `${sheetsIndex}: observation line starts with neither "Observed:" nor "Documented:"`,
@@ -761,12 +853,14 @@ describe("checkDocs", () => {
     });
 
     it("leaves bullets in the lead unchecked", () => {
-      expect(check({ [index]: withBullets() })).toEqual([]);
+      expect(check({ docs: { [index]: withBullets() } })).toEqual([]);
     });
 
     it("leaves an unlisted file's bullets unchecked", () => {
       expect(
-        check({ "docs/a.md": withBullets("A read, undated and unlinked.") }),
+        check({
+          docs: { "docs/a.md": withBullets("A read, undated and unlinked.") },
+        }),
       ).toEqual([]);
     });
   });
@@ -786,17 +880,17 @@ describe("checkDocs", () => {
     const placeIn = "a Workflow stage or the out-of-scope list";
 
     it("passes an index that links every skill under both skill roots", () => {
-      expect(check({ ...skills, [index]: linksBoth })).toEqual([]);
+      expect(check({ docs: { ...skills, [index]: linksBoth } })).toEqual([]);
     });
 
     it("fails an index that skips a skill under .claude/skills", () => {
-      expect(messages({ ...skills, [index]: linksRunner })).toEqual([
+      expect(messages({ docs: { ...skills, [index]: linksRunner } })).toEqual([
         `${index}: skill grilling is not linked; place .claude/skills/grilling/SKILL.md in ${placeIn}`,
       ]);
     });
 
     it("fails an index that skips a skill under runner/skills", () => {
-      expect(check({ ...skills, [index]: linksGrilling })).toEqual([
+      expect(check({ docs: { ...skills, [index]: linksGrilling } })).toEqual([
         {
           path: index,
           line: 1,
@@ -806,19 +900,19 @@ describe("checkDocs", () => {
     });
 
     it("leaves skills unchecked when the map is absent", () => {
-      expect(check(skills)).toEqual([]);
+      expect(check({ docs: skills })).toEqual([]);
     });
 
     it("leaves a doc not listed as a skill index unchecked for skill links", () => {
-      expect(check({ ...skills, "docs/agents/other.md": "# Other\n" })).toEqual(
-        [],
-      );
+      expect(
+        check({ docs: { ...skills, "docs/agents/other.md": "# Other\n" } }),
+      ).toEqual([]);
     });
   });
 
   describe("CLAUDE.md pairing", () => {
     it("fails a nested AGENTS.md with no sibling CLAUDE.md", () => {
-      expect(messages({ "scripts/AGENTS.md": nested(2) })).toEqual([
+      expect(messages({ docs: { "scripts/AGENTS.md": nested(2) } })).toEqual([
         "scripts/AGENTS.md: no sibling CLAUDE.md importing it; add scripts/CLAUDE.md containing @AGENTS.md",
       ]);
     });
@@ -826,8 +920,10 @@ describe("checkDocs", () => {
     it("fails a sibling CLAUDE.md that does not import it", () => {
       expect(
         messages({
-          "scripts/AGENTS.md": nested(2),
-          "scripts/CLAUDE.md": "Read AGENTS.md\n",
+          docs: {
+            "scripts/AGENTS.md": nested(2),
+            "scripts/CLAUDE.md": "Read AGENTS.md\n",
+          },
         }),
       ).toEqual([
         "scripts/AGENTS.md: no sibling CLAUDE.md importing it; add scripts/CLAUDE.md containing @AGENTS.md",
