@@ -5,3 +5,6 @@
 
 # Apply ESLint's fixes for unicorn/no-array-for-each, curly across code-style
 c50ac4749ec9cc19921fe50d79e4cf39f521a802
+
+# Convert code-style test helpers crossing ADR 0002's line to one object, by params:object in sweep mode
+0e8d449291e6371260d5c39587894e93f9727cf1
