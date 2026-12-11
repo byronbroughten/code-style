@@ -1,4 +1,4 @@
-// ADR 0001: a class extends only to join an `Error` family, so a subclass of a repo error such as `RunStop` passes, found through its base types rather than its name.
+// ADR 0001: a class extends only to join an `Error` family, so a subclass of a project's own `Error` subclass passes, found through its base types rather than its name.
 /** @import { Program, Type, TypeChecker } from "typescript-6" */
 
 import { ts } from "./typescriptApi.js";
@@ -27,12 +27,7 @@ export const extendsOnlyError = {
         const superType = checker.getTypeAtLocation(
           nodeMap.get(node.superClass).parent,
         );
-        if (
-          isLibError(superType, program) ||
-          isErrorFamily({ type: superType, checker, program })
-        ) {
-          return;
-        }
+        if (isErrorFamily({ type: superType, checker, program })) return;
         context.report({ node: node.superClass, messageId: "notError" });
       },
     };
@@ -44,15 +39,12 @@ export const extendsOnlyError = {
  * @returns {boolean}
  */
 function isErrorFamily({ type, checker, program }) {
+  if (isLibError(type, program)) return true;
   const declared = classOrInterfaceOf(type);
   if (declared === undefined) return false;
   return checker
     .getBaseTypes(declared)
-    .some(
-      (base) =>
-        isLibError(base, program) ||
-        isErrorFamily({ type: base, checker, program }),
-    );
+    .some((base) => isErrorFamily({ type: base, checker, program }));
 }
 
 /**
@@ -62,7 +54,6 @@ function isErrorFamily({ type, checker, program }) {
 function classOrInterfaceOf(type) {
   const objectFlags = /** @type {import("typescript-6").ObjectType} */ (type)
     .objectFlags;
-  if (objectFlags === undefined) return undefined;
   if ((objectFlags & ts.ObjectFlags.Reference) !== 0) {
     return /** @type {import("typescript-6").TypeReference} */ (type).target;
   }
