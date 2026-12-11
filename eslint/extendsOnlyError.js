@@ -40,6 +40,12 @@ export const extendsOnlyError = {
  */
 function isErrorFamily({ type, checker, program }) {
   if (isLibError(type, program)) return true;
+  // A mixin's instance type intersects the classes it was built from.
+  if (type.isIntersection()) {
+    return type.types.some((part) =>
+      isErrorFamily({ type: part, checker, program }),
+    );
+  }
   const declared = classOrInterfaceOf(type);
   if (declared === undefined) return false;
   return checker
