@@ -1,5 +1,5 @@
 // ADR 0002's line in both directions: positional parameters that cross it go in one object, and a destructured object below it unwraps to positional.
-/** @import { Declaration, Program, SignatureDeclaration, Type, TypeChecker } from "typescript-6" */
+/** @import { Declaration, Program, SignatureDeclaration, TypeChecker } from "typescript-6" */
 
 import {
   parameterSlots,
@@ -56,8 +56,8 @@ export const parameterShape = {
         const triggers = isPredicate(signature)
           ? []
           : parameterTriggers(slots, checker);
-        const unwrappedParameters = belowLineObjects(signature, checker);
-        if (triggers.length === 0 && unwrappedParameters.length === 0) return;
+        const belowLineIndexes = belowLineObjectIndexes(signature, checker);
+        if (triggers.length === 0 && belowLineIndexes.length === 0) return;
         if (isTypedByRepo(signature, program)) return;
         if (triggers.length > 0) {
           context.report({
@@ -66,7 +66,7 @@ export const parameterShape = {
             data: { triggers: triggers.join(", ") },
           });
         }
-        for (const index of unwrappedParameters) {
+        for (const index of belowLineIndexes) {
           context.report({
             node: node.params[index],
             messageId: "toPositional",
@@ -83,7 +83,7 @@ export const parameterShape = {
  * @param {TypeChecker} checker
  * @returns {number[]}
  */
-function belowLineObjects(signature, checker) {
+function belowLineObjectIndexes(signature, checker) {
   const slots = parameterSlots(signature.parameters, checker);
   const thisCount = signature.parameters.length - slots.length;
   return signature.parameters.flatMap((parameter, index) => {
@@ -133,23 +133,7 @@ function isEqualityCheck(signature, checker) {
   const resolved = checker.getSignatureFromDeclaration(signature);
   if (resolved === undefined) return false;
   const returned = checker.getReturnTypeOfSignature(resolved);
-  return (
-    (returned.flags & ts.TypeFlags.BooleanLike) !== 0 ||
-    isBooleanUnion(returned)
-  );
-}
-
-/**
- * @param {Type} type
- * @returns {boolean}
- */
-function isBooleanUnion(type) {
-  return (
-    type.isUnion() &&
-    type.types.every(
-      (member) => (member.flags & ts.TypeFlags.BooleanLike) !== 0,
-    )
-  );
+  return (returned.flags & ts.TypeFlags.BooleanLike) !== 0;
 }
 
 /**
