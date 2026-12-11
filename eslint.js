@@ -203,8 +203,7 @@ export const eslintPreset = [
       "style/no-null": "error",
       // A package turns it off for its files facing an outside wire shape, as it does no-null.
       "style/boolean-prefix": ["error", booleanNaming],
-      // Off until each area's sweep converts its code: that area's config turns it on in a block of its own.
-      "style/parameter-shape": "off",
+      "style/parameter-shape": "error",
       // Off until an area's last non-`Error` subclass goes: that area's config turns it on in a block of its own.
       "style/extends-only-error": "off",
       // The three below have no fix, so existing violations wait in the suppressions file.

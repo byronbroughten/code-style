@@ -101,7 +101,7 @@ Each rule is one top-level list item that opens with its tier in backticks, then
 
 ## Idioms
 
-- `Normative` **Parameters are positional; three or more, a swappable pair, a boolean or two optional parameters go in one object, and below that an object that only carries one function's arguments is unwrapped**; the exemptions are in [ADR 0002](./adr/0002-parameters-are-positional-until-a-call-would-hide-which-argument-is-which.md).
+- `Lint-backed` **Parameters are positional; three or more, a swappable pair, a boolean or two optional parameters go in one object, and below that an object that only carries one function's arguments is unwrapped**; the exemptions are in [ADR 0002](./adr/0002-parameters-are-positional-until-a-call-would-hide-which-argument-is-which.md).
 - `Lint-backed` **No `forEach`** ([why](./code-style/idioms.md#forof-over-foreach)).
 - `Normative` **`map` only for a pure transform; a loop with side effects is `for…of`.**
 - `Lint-backed` **`for…in` only in the structural utilities, `@byronbroughten/utils`.**
