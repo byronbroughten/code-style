@@ -24,7 +24,7 @@ const functionForms = [
 const line =
   "ADR 0002's line puts parameters in one object at three or more, a pair that could be swapped and still compile, a boolean even alone, or two optional ones, and keeps them positional below it (code-style.md, Idioms)";
 const exemptions =
-  "Exempt: a callback written as a call argument; a function typed by what receives it, reported at that type when the repo owns it; a type predicate or assertion function, from the object direction only; a boolean-returning `…Equal` or `…Equals` function; and, by a disable comment with its reason, a signature an outside package's type fixes or a function a runtime calls by name.";
+  "Exempt: a callback written as a call argument; a function typed by what receives it, reported at that type when the repo owns it; a type predicate or assertion function, from the object direction only; a boolean-returning function named `…Equal` or `…Equals` without `OrEqual`; and, by a disable comment with its reason, a signature an outside package's type fixes or a function a runtime calls by name.";
 const equalName = /Equals?$/;
 const orEqualName = /OrEquals?$/;
 
@@ -158,9 +158,9 @@ function isTypedByRepo(signature, program) {
   const receiving = receivingDeclaration(signature, program.getTypeChecker());
   if (receiving === undefined) return false;
   const sourceFile = receiving.getSourceFile();
+  // Not isSourceFileFromExternalLibrary, which marks a sibling workspace package reached through its node_modules symlink; the resolved path is the package's own.
   return !(
     program.isSourceFileDefaultLibrary(sourceFile) ||
-    program.isSourceFileFromExternalLibrary(sourceFile) ||
     sourceFile.fileName.includes("/node_modules/")
   );
 }
