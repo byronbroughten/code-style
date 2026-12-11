@@ -5,6 +5,8 @@ import { eslintPreset, variableNaming } from "./eslint.js";
 // The package lints with the preset it publishes.
 export default defineConfig(
   ...eslintPreset,
+  // No class here extends anything but an `Error` family.
+  { rules: { "style/extends-only-error": "error" } },
   // tsc checks these for undefined names, as typescript-eslint leaves it to tsc in .ts files.
   {
     files: ["{docLint,lintDocs}.js", "docLint/*.js"],

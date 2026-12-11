@@ -9,6 +9,7 @@ import tseslint from "typescript-eslint";
 
 import { camelCaseFileName } from "./eslint/camelCaseFileName.js";
 import { classFileName } from "./eslint/classFileName.js";
+import { extendsOnlyError } from "./eslint/extendsOnlyError.js";
 import { genericConstraint } from "./eslint/genericConstraint.js";
 import { noBarrelFile } from "./eslint/noBarrelFile.js";
 import { noChildProcessInTests } from "./eslint/noChildProcessInTests.js";
@@ -160,6 +161,7 @@ export const eslintPreset = [
           "boolean-prefix": namingConventionRule,
           "camel-case-file-name": camelCaseFileName,
           "class-file-name": classFileName,
+          "extends-only-error": extendsOnlyError,
           "no-barrel-file": noBarrelFile,
           "no-call-assertion": noCallAssertion,
           "no-child-process-in-tests": noChildProcessInTests,
@@ -203,6 +205,8 @@ export const eslintPreset = [
       "style/boolean-prefix": ["error", booleanNaming],
       // Off until each area's sweep converts its code: that area's config turns it on in a block of its own.
       "style/parameter-shape": "off",
+      // Off until an area's last non-`Error` subclass goes: that area's config turns it on in a block of its own.
+      "style/extends-only-error": "off",
       // The three below have no fix, so existing violations wait in the suppressions file.
       "style/record-property-casing": "error",
       "style/generic-constraint": "error",

@@ -39,7 +39,7 @@ A method or line count says how big a class is, not whether it holds separate co
 
 ## A split class layers its collaborators
 
-With each collaborator building the ones below it, a call only goes down, so a reader follows it into a file below and never traces a loop back up. A method that sits in one group but calls into a group above moves down, to the lower group or to a small class of its own. Shared state is the `{ state }` container each collaborator takes, not a Base class: a Base gathered whatever two collaborators shared, nothing moved it back down, and every collaborator inherited all of it ([ADR 0001](../adr/0001-no-class-inheritance-for-sharing-code-only-error-families-extend.md)).
+With each collaborator building the ones below it, a call only goes down, so a reader follows it into a file below and never traces a loop back up. A method that sits in one group but calls into a group above moves down, to the lower group or to a small class of its own. Shared state is the plain container each collaborator takes, positionally in a function and in its props in a class, not a Base class: a Base gathered whatever two collaborators shared, nothing moved it back down, and every collaborator inherited all of it ([ADR 0001](../adr/0001-no-class-inheritance-for-sharing-code-only-error-families-extend.md)).
 
 A getter back to the coordinator is the one upward reference allowed, for a coordinator that holds state of its own, since a circular import is safe while the coordinator only appears inside method bodies.
 
